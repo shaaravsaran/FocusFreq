@@ -1,0 +1,3158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusFreq — Guided Acoustic Sanctuary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==================== DESIGN TOKENS: ALABASTER SANCTUARY & OBSIDIAN NOCTURNE ==================== */
+    :root {
+      --bg: #F6F4EF;
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-solid: #FFFFFF;
+      --surface-alt: rgba(238, 234, 224, 0.75);
+      --border: rgba(34, 42, 39, 0.12);
+      --text: #18201E;
+      --text-muted: #56635F;
+      /* State-adaptive dynamic accent tokens (default: Coastal Pine) */
+      --accent: #1B6B5A;
+      --accent-hover: #135245;
+      --accent-soft: rgba(27, 107, 90, 0.11);
+      --accent-glow: rgba(27, 107, 90, 0.28);
+      --accent-rgb: 27, 107, 90;
+      --secondary-rgb: 196, 134, 68;
+      --shadow: 0 22px 48px -22px rgba(20, 28, 26, 0.14);
+      --radius: 22px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0C1110;
+      --surface: rgba(21, 29, 27, 0.78);
+      --surface-solid: #151D1B;
+      --surface-alt: rgba(31, 43, 40, 0.78);
+      --border: rgba(235, 242, 240, 0.11);
+      --text: #EEF3F1;
+      --text-muted: #95A5A0;
+      --shadow: 0 26px 56px -22px rgba(0, 0, 0, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, .editorial-serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: -0.015em;
+      font-weight: 600;
+    }
+
+    .eyebrow-caps {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== INTERACTIVE REACTIVE AMBIENT CANVAS ==================== */
+    #ambientFieldCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #ambientFieldCanvas.field-off {
+      opacity: 0;
+    }
+
+    /* ==================== STICKY GLASS HEADER ==================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.75rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.62rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-family: 'Cinzel', serif;
+      font-size: 0.63rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 0.12rem;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--surface-alt);
+      padding: 0.26rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--surface-solid);
+      color: var(--accent);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== BUTTONS & CHIPS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      padding: 0.56rem 1.05rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.83rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -10px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: var(--surface-solid);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 0.36rem 0.78rem;
+      font-size: 0.76rem;
+      border-radius: 999px;
+      min-height: 32px;
+    }
+
+    .chip-btn {
+      padding: 0.42rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 34px;
+    }
+    .chip-btn:hover {
+      border-color: var(--accent);
+    }
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* ==================== MAIN CONTAINER & FROSTED GLASS CARDS ==================== */
+    .main-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.35rem 1.2rem 4.5rem;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    @media (max-width: 640px) {
+      .glass-card {
+        padding: 1.15rem;
+      }
+      .main-shell {
+        padding: 1rem 0.9rem 3.5rem;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.24rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    /* ==================== CONTINUOUS HOVERING HORIZONTAL STATE MARQUEE ==================== */
+    .marquee-section {
+      margin-bottom: 1.4rem;
+    }
+
+    .marquee-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .marquee-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      flex-wrap: wrap;
+    }
+
+    .marquee-viewport {
+      position: relative;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 0.55rem 0.15rem 0.75rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      cursor: grab;
+      user-select: none;
+      mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2.5%, black 97.5%, transparent 100%);
+    }
+
+    .marquee-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .marquee-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 0.95rem;
+      width: max-content;
+    }
+
+    .state-card {
+      position: relative;
+      width: 268px;
+      height: 158px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.42);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.9rem 1rem;
+      color: #FFFFFF;
+      text-align: left;
+    }
+
+    .state-card:hover {
+      transform: translateY(-6px) scale(1.025);
+      box-shadow: 0 22px 38px -16px rgba(0, 0, 0, 0.58);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .state-card.active {
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 18px 36px -12px var(--accent-glow), 0 0 0 2px var(--accent);
+    }
+
+    .state-card-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .state-card:hover .state-card-bg {
+      transform: scale(1.07);
+    }
+
+    .state-card-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(10, 16, 15, 0.26) 0%, rgba(10, 16, 15, 0.78) 100%);
+      pointer-events: none;
+    }
+
+    .state-card-top, .state-card-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .state-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .state-hz-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      background: rgba(15, 22, 20, 0.55);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #F4F8F7;
+    }
+
+    .state-action-pill {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 0.18rem 0.54rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease;
+    }
+
+    .state-card.active .state-action-pill {
+      background: #FFFFFF;
+      color: #14201D;
+    }
+
+    .state-card-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.12;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .state-card-sub {
+      font-size: 0.73rem;
+      color: rgba(242, 247, 245, 0.88);
+      margin-top: 0.18rem;
+      line-height: 1.32;
+    }
+
+    /* ==================== BALANCED 2-COLUMN SANCTUARY STAGE ==================== */
+    .sanctuary-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .sanctuary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .hero-stage {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(1.95rem, 3.6vw, 2.55rem);
+      line-height: 1.1;
+      margin-top: 0.45rem;
+      font-weight: 700;
+    }
+
+    .hero-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin-top: 0.3rem;
+    }
+
+    /* Interactive 60fps SVG Breathing Halo */
+    .halo-stage {
+      position: relative;
+      width: 264px;
+      height: 264px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0.85rem 0 0.75rem;
+    }
+
+    .halo-trigger-btn {
+      position: relative;
+      z-index: 3;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: var(--accent);
+      color: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 18px 36px -12px var(--accent-glow);
+      transition: transform 0.22s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      padding: 0.5rem;
+    }
+
+    .halo-trigger-btn:hover {
+      transform: scale(1.045);
+      background: var(--accent-hover);
+    }
+
+    .halo-cue-text {
+      font-family: 'Cinzel', serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    .cadence-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+    }
+
+    .recipe-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+      text-align: left;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .recipe-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Coaching Card */
+    .coaching-card {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+    }
+
+    /* Companion Rail: Focus Sprint Ring */
+    .sprint-row {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    .ring-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    /* ==================== SLIDERS & INPUTS ==================== */
+    .slider-group {
+      margin-bottom: 1rem;
+    }
+    .slider-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.32rem;
+    }
+
+    .slider-helper {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 0.28rem;
+      line-height: 1.45;
+    }
+
+    .val-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.15rem 0.52rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid var(--surface-solid);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.25s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid var(--surface-solid);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.62rem 0.88rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      background: var(--surface-solid);
+    }
+
+    /* ==================== ACCORDION (TAB 2: CUSTOMIZE SOUND) ==================== */
+    .accordion-item {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.95rem;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .accordion-header {
+      width: 100%;
+      padding: 1.15rem 1.35rem;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .accordion-header:hover {
+      background: var(--surface-alt);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .accordion-body {
+      padding: 0.3rem 1.35rem 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .explain-banner {
+      background: var(--surface-alt);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.78rem 0.98rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0.95rem 0 1.15rem;
+    }
+
+    /* ==================== TAB 3: GUIDE & VAULT ==================== */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    @media (max-width: 740px) {
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .saved-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 0.65rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 90;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1.05rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 0.83rem;
+      font-weight: 600;
+      max-width: 340px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== INTERACTIVE AUDIO- & CURSOR-REACTIVE AMBIENT CANVAS ==================== -->
+  <canvas id="ambientFieldCanvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== STICKY GLASS HEADER ==================== -->
+  <header>
+    <div class="nav-inner">
+      <!-- Custom Geometric Tuning-Fork & Standing-Wave SVG Emblem -->
+      <div class="brand" onclick="switchView('sanctuary')">
+        <svg width="40" height="40" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+          <rect width="42" height="42" rx="13" fill="var(--accent)" />
+          <circle cx="21" cy="21" r="15" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2" />
+          <!-- Tuning Fork U-Prongs & Stem -->
+          <path d="M 15.5 10.5 L 15.5 18 C 15.5 21.5, 26.5 21.5, 26.5 18 L 26.5 10.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+          <line x1="21" y1="21" x2="21" y2="32.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+          <!-- Standing Harmonic Wave -->
+          <path d="M 8 25.5 C 12.5 19.5, 16.5 19.5, 21 25.5 C 25.5 31.5, 29.5 31.5, 34 25.5" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <circle cx="21" cy="25.5" r="2.6" fill="#FFFFFF" />
+        </svg>
+        <div>
+          <div class="brand-title">FocusFreq</div>
+          <div class="brand-sub">Guided Acoustic Sanctuary</div>
+        </div>
+      </div>
+
+      <!-- 3 Primary Navigation Tabs -->
+      <nav class="nav-pills" aria-label="Primary Views">
+        <button type="button" class="nav-tab active" id="tab-sanctuary" onclick="switchView('sanctuary')">Sanctuary</button>
+        <button type="button" class="nav-tab" id="tab-customize" onclick="switchView('customize')">Customize Sound</button>
+        <button type="button" class="nav-tab" id="tab-vault" onclick="switchView('vault')">Guide &amp; Vault</button>
+      </nav>
+
+      <!-- Utility Controls: Ambient Field, L/R Stereo Check, Light/Dark Theme -->
+      <div class="header-controls">
+        <button type="button" class="btn btn-outline btn-sm" id="ambientFieldBtn" onclick="toggleAmbientField()">Ambient Field: On</button>
+        <button type="button" class="btn btn-outline btn-sm" id="stereoCheckBtn" onclick="runEarphoneCheck()">Test L/R Ear</button>
+        <button type="button" class="btn btn-outline btn-sm" id="themeToggleBtn" onclick="toggleTheme()">Obsidian Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: SANCTUARY ==================== -->
+  <main id="view-sanctuary" class="main-shell">
+
+    <!-- 1. Continuous Hovering Horizontal Scrolling State Marquee -->
+    <section class="marquee-section" aria-label="Psychoacoustic States">
+      <div class="marquee-header">
+        <div>
+          <span class="eyebrow-caps" style="font-size:0.7rem; color:var(--accent);">Acoustic States</span>
+          <span style="font-size:0.8rem; color:var(--text-muted); margin-left:0.5rem;">Hover to inspect • Scroll wheel, drag, or step</span>
+        </div>
+        <div class="marquee-nav-btns">
+          <button type="button" class="btn btn-outline btn-sm" onclick="stepMarquee(-1)">← Prev</button>
+          <button type="button" class="btn btn-outline btn-sm" id="marqueePauseBtn" onclick="toggleMarqueeAutoScroll()">Pause Scroll</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="stepMarquee(1)">Next →</button>
+        </div>
+      </div>
+
+      <div class="marquee-viewport" id="marqueeViewport">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+    </section>
+
+    <!-- 2. Balanced 2-Column Desktop / Stacked Mobile Sanctuary Stage -->
+    <div class="sanctuary-grid">
+
+      <!-- LEFT PRIMARY COLUMN: Breathing Halo Stage + Dynamic Coaching Card -->
+      <div class="stage-col">
+        <section class="glass-card hero-stage">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; justify-content:center;">
+            <span class="badge" id="activeStateBadge">State I • Alpha 10.0 Hz</span>
+            <span class="mono" style="font-size:0.73rem; color:var(--text-muted);" id="activeOutputModeTag">Headphones (Stereo Binaural)</span>
+          </div>
+
+          <h1 class="hero-title" id="heroStateTitle">Calm Deep Focus</h1>
+          <p class="hero-subtitle" id="heroStateSubtitle">
+            Velvet pink noise, gentle room acoustics, and a subtle 10 Hz Alpha hum in a warm cello register.
+          </p>
+
+          <!-- Interactive 60fps SVG Breathing Halo (Click directly to Play/Pause) -->
+          <div class="halo-stage">
+            <svg id="breathingHaloSvg" viewBox="0 0 264 264" width="264" height="264" style="position:absolute; inset:0; pointer-events:none;">
+              <circle id="haloOuterRing" cx="132" cy="132" r="114" fill="var(--accent)" fill-opacity="0.06" stroke="var(--accent)" stroke-opacity="0.22" stroke-width="1.4" />
+              <circle id="haloMiddleRing" cx="132" cy="132" r="90" fill="var(--accent)" fill-opacity="0.10" stroke="var(--accent)" stroke-opacity="0.36" stroke-width="1.5" />
+              <path id="haloWavePath" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.82" />
+            </svg>
+
+            <button type="button" class="halo-trigger-btn" id="haloPlayBtn" onclick="togglePlayPause()" aria-label="Play or Pause Sanctuary Audio">
+              <span id="haloPlayIcon" style="font-size:1.4rem; line-height:1;">▶</span>
+              <span id="haloPlayLabel" style="font-size:0.95rem; font-weight:700;">Begin</span>
+              <span class="halo-cue-text" id="haloBreathCue">Ready</span>
+            </button>
+          </div>
+
+          <!-- Breathing Cadence Selector -->
+          <div class="cadence-bar" id="cadencePillsRow">
+            <button type="button" class="chip-btn active" data-cadence="sync" onclick="setBreathCadence('sync')">Acoustic Sync</button>
+            <button type="button" class="chip-btn" data-cadence="478" onclick="setBreathCadence('478')">4-7-8 Deep Calm</button>
+            <button type="button" class="chip-btn" data-cadence="box" onclick="setBreathCadence('box')">4-4-4-4 Box Focus</button>
+          </div>
+
+          <!-- Master Comfort Volume & Active Sound Recipe Quick-Toggle Strip -->
+          <div class="recipe-strip">
+            <div>
+              <div class="slider-top">
+                <span>Master Comfort Volume</span>
+                <span class="val-pill" id="masterVolPill">68%</span>
+              </div>
+              <input type="range" id="masterVolSlider" min="0" max="100" step="1" value="68" oninput="updateMasterVolume(this.value)" />
+              <div class="slider-helper">2.5s silky fade-in so audio never startles your ears.</div>
+            </div>
+
+            <div>
+              <div class="slider-top"><span>Active Sound Recipe</span></div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.25rem;">
+                <button type="button" class="chip-btn active" id="quickOutputBtn" onclick="cyclePlaybackMode()">Headphones</button>
+                <button type="button" class="chip-btn" id="quickPureToneBtn" onclick="togglePureCleanTone()">Pure Tone Only</button>
+              </div>
+              <div class="slider-helper">Tap to flip speaker mode or mute nature textures.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic "Why This Sound Helps You" Plain-English Coaching Card -->
+        <section class="glass-card coaching-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+            <span class="badge">Why This Sound Helps You</span>
+            <span class="mono" style="font-size:0.72rem; color:var(--text-muted);" id="coachingTelemetry">
+              Carrier 174 Hz (Cello) • Beat 10.0 Hz (Alpha) • Velvet Pink Noise
+            </span>
+          </div>
+          <h2 style="font-size:1.38rem; margin-bottom:0.35rem;" id="coachingHeadline">
+            Smooths sudden distractions while keeping your mind relaxed and alert
+          </h2>
+          <p style="font-size:0.86rem; color:var(--text-muted);" id="coachingBody">
+            Balanced Pink Noise softens abrupt room noises like keyboards or distant voices, while a subtle 10 Hz Alpha rhythm tucked quietly underneath in a warm 174 Hz cello register encourages calm, unhurried concentration.
+          </p>
+        </section>
+      </div>
+
+      <!-- RIGHT COMPANION RAIL: Focus Sprint Timer + Micro-Mixer + Quick Save -->
+      <aside class="stage-col">
+
+        <!-- 1. Focus Sprint Timer with Circular SVG Progress Ring & Tibetan Singing Bowl -->
+        <section class="glass-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.85rem;">
+            <div>
+              <span class="eyebrow-caps" style="font-size:0.66rem; color:var(--accent);">Session Cadence</span>
+              <h2 style="font-size:1.35rem;">Focus Sprint Timer</h2>
+            </div>
+            <div style="display:flex; gap:0.3rem;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustTimerMinutes(-5)">-5m</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="adjustTimerMinutes(5)">+5m</button>
+            </div>
+          </div>
+
+          <div class="sprint-row">
+            <div class="ring-box">
+              <svg width="124" height="124" viewBox="0 0 124 124">
+                <circle cx="62" cy="62" r="52" fill="none" stroke="var(--surface-alt)" stroke-width="8" />
+                <circle id="sprintRingProgress" cx="62" cy="62" r="52" fill="none" stroke="var(--accent)"
+                        stroke-width="8" stroke-linecap="round"
+                        stroke-dasharray="326.73" stroke-dashoffset="0"
+                        transform="rotate(-90 62 62)" style="transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;" />
+              </svg>
+              <div class="ring-overlay">
+                <div class="mono" id="sprintDigits" style="font-size:1.38rem; font-weight:700;">25:00</div>
+                <div class="eyebrow-caps" id="sprintStateTag" style="font-size:0.58rem; color:var(--text-muted);">Ready</div>
+              </div>
+            </div>
+
+            <div style="flex:1; min-width:175px;">
+              <div style="display:flex; gap:0.32rem; flex-wrap:wrap; margin-bottom:0.65rem;" id="sprintPresetPills">
+                <button type="button" class="chip-btn" data-min="15" onclick="setSprintDuration(15)">15m</button>
+                <button type="button" class="chip-btn active" data-min="25" onclick="setSprintDuration(25)">25m</button>
+                <button type="button" class="chip-btn" data-min="45" onclick="setSprintDuration(45)">45m</button>
+                <button type="button" class="chip-btn" data-min="60" onclick="setSprintDuration(60)">60m</button>
+              </div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="sprintToggleBtn" onclick="toggleSprintTimer()">Start Sprint</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetSprintTimer()">Reset</button>
+              </div>
+              <div class="slider-helper" style="margin-top:0.45rem;">Plays a Tibetan singing-bowl chime &amp; gently fades out at 00:00.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Quick 3-Slider Micro-Mixer (Bidirectionally Synced with Customize Sound) -->
+        <section class="glass-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.85rem;">
+            <div>
+              <span class="eyebrow-caps" style="font-size:0.66rem; color:var(--accent);">Instant Balance</span>
+              <h2 style="font-size:1.35rem;">Sanctuary Micro-Mixer</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('customize')">Deep Edit →</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <span>Ambient Blanket</span>
+              <span class="val-pill" id="microNoisePill">45%</span>
+            </div>
+            <input type="range" id="microNoiseSlider" min="0" max="100" step="1" value="45" oninput="setNoiseVol(this.value)" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <span>Nature &amp; Rain</span>
+              <span class="val-pill" id="microNaturePill">25%</span>
+            </div>
+            <input type="range" id="microNatureSlider" min="0" max="100" step="1" value="25" oninput="setNatureMasterLevel(this.value)" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-top">
+              <span>Harmonic &amp; Brainwave</span>
+              <span class="val-pill" id="microHarmonicPill">35%</span>
+            </div>
+            <input type="range" id="microHarmonicSlider" min="0" max="100" step="1" value="35" oninput="setHarmonicMasterLevel(this.value)" />
+          </div>
+        </section>
+
+        <!-- 3. 1-Click Save Current Mix Card -->
+        <section class="glass-card">
+          <span class="eyebrow-caps" style="font-size:0.66rem; color:var(--accent);">Personal Vault</span>
+          <h3 style="font-size:1.25rem; margin:0.15rem 0 0.55rem;">Preserve This Soundscape</h3>
+          <div style="display:flex; gap:0.45rem;">
+            <input type="text" id="quickSaveNameInput" placeholder="e.g., Rainy Studio Session"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault(); saveCurrentMix('quickSaveNameInput');}" />
+            <button type="button" class="btn btn-primary" onclick="saveCurrentMix('quickSaveNameInput')">Save</button>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: CUSTOMIZE SOUND (PROGRESSIVE ACCORDION) ==================== -->
+  <section id="view-customize" class="main-shell hidden">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:1.25rem;">
+      <div>
+        <span class="eyebrow-caps" style="font-size:0.7rem; color:var(--accent);">Acoustic Craft</span>
+        <h2 style="font-size:1.85rem; margin-top:0.15rem;">Customize Your Sound Layers</h2>
+        <p style="font-size:0.86rem; color:var(--text-muted);">Expand one acoustic layer at a time. Every control uses click-free ramping and plain-English guidance.</p>
+      </div>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="customPureToneBtn" onclick="togglePureCleanTone()">Pure Clean Tone: Off</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="switchView('sanctuary')">← Back to Sanctuary</button>
+      </div>
+    </div>
+
+    <!-- STEP 1: AMBIENT BLANKET & WARMTH FILTER -->
+    <div class="accordion-item">
+      <button type="button" class="accordion-header" onclick="toggleAccordionStep(1)">
+        <div style="display:flex; align-items:center; gap:0.8rem;">
+          <span class="step-badge">I</span>
+          <div>
+            <div style="font-weight:700; font-size:0.98rem;">Ambient Blanket &amp; Warmth Filter</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="step1Summary">Pink Noise • Blanket 45% • Warmth 1150 Hz</div>
+          </div>
+        </div>
+        <span class="mono" style="font-size:0.82rem; color:var(--accent);" id="step1Chevron">Hide −</span>
+      </button>
+
+      <div class="accordion-body" id="step1Body">
+        <div class="explain-banner">
+          <strong>Why a velvet noise blanket calms focus:</strong> Your auditory system startles at sudden silence-to-sound spikes. A seamless 12-second overlap-add noise floor gently masks background chatter without harsh treble hiss.
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top"><span>Noise Texture Character</span></div>
+          <div style="display:flex; gap:0.42rem; flex-wrap:wrap;" id="noiseTypeGroup">
+            <button type="button" class="chip-btn active" data-noise="pink" onclick="setNoiseType('pink')">Pink Noise (Balanced 1/f)</button>
+            <button type="button" class="chip-btn" data-noise="brown" onclick="setNoiseType('brown')">Brown Noise (Deep 1/f² Cocoon)</button>
+            <button type="button" class="chip-btn" data-noise="white" onclick="setNoiseType('white')">Soft Warm White</button>
+            <button type="button" class="chip-btn" data-noise="off" onclick="setNoiseType('off')">Off (Pure Harmonic &amp; Nature)</button>
+          </div>
+          <div class="slider-helper">Pink mimics steady wind through leaves; Brown emphasizes deep low-end warmth; Soft White masks higher-pitched chatter.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Blanket Level</span>
+            <span class="val-pill" id="noiseVolPill">45%</span>
+          </div>
+          <input type="range" id="noiseVolSlider" min="0" max="100" step="1" value="45" oninput="setNoiseVol(this.value)" />
+          <div class="slider-helper">Raise in busy cafes or offices; lower in quiet rooms so the harmonic fifth chord breathes forward.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Master Warmth / De-Hiss Cutoff</span>
+            <span class="val-pill" id="warmthPill">1150 Hz</span>
+          </div>
+          <input type="range" id="warmthSlider" min="500" max="4500" step="50" value="1150" oninput="setWarmthHz(this.value)" />
+          <div class="slider-helper">Slide left (500 Hz) for a cozy, muffled cocoon; slide right (4500 Hz) for open, airy clarity.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: NATURE & ROOM SPACE -->
+    <div class="accordion-item">
+      <button type="button" class="accordion-header" onclick="toggleAccordionStep(2)">
+        <div style="display:flex; align-items:center; gap:0.8rem;">
+          <span class="step-badge">II</span>
+          <div>
+            <div style="font-weight:700; font-size:0.98rem;">Nature &amp; Room Space</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="step2Summary">Soft Rain 25% • Warm Breeze 20% • Stereo Room 48%</div>
+          </div>
+        </div>
+        <span class="mono" style="font-size:0.82rem; color:var(--accent);" id="step2Chevron">Expand +</span>
+      </button>
+
+      <div class="accordion-body hidden" id="step2Body">
+        <div class="explain-banner">
+          <strong>Gentle raised-cosine raindrops &amp; stereo room acoustics:</strong> Soft sine-bell droplets (420–1150 Hz) and a slow 0.05 Hz breeze wave sit inside a 2.4-second low-passed room reverb so sound feels spacious around you rather than pressed inside your ears.
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Soft Sine-Bell Raindrops</span>
+            <span class="val-pill" id="rainPill">25%</span>
+          </div>
+          <input type="range" id="rainSlider" min="0" max="100" step="1" value="25" oninput="setRainVol(this.value)" />
+          <div class="slider-helper">Smooth raised-cosine rain texture with zero sharp clicks or high-frequency static.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Slow Meadow Breeze (0.05 Hz LFO)</span>
+            <span class="val-pill" id="breezePill">20%</span>
+          </div>
+          <input type="range" id="breezeSlider" min="0" max="100" step="1" value="20" oninput="setBreezeVol(this.value)" />
+          <div class="slider-helper">Creates a natural 20-second tidal air swell so your soundscape feels alive.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Stereo Room Reverb Depth</span>
+            <span class="val-pill" id="reverbPill">48%</span>
+          </div>
+          <input type="range" id="reverbSlider" min="0" max="100" step="1" value="48" oninput="setReverbMix(this.value)" />
+          <div class="slider-helper">Blends all instruments into a warm, natural acoustic chamber.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: HARMONIC PAD & BRAINWAVE ENTRAINMENT -->
+    <div class="accordion-item">
+      <button type="button" class="accordion-header" onclick="toggleAccordionStep(3)">
+        <div style="display:flex; align-items:center; gap:0.8rem;">
+          <span class="step-badge">III</span>
+          <div>
+            <div style="font-weight:700; font-size:0.98rem;">Harmonic Pad &amp; Brainwave Entrainment</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="step3Summary">Pad 35% • Alpha 10.0 Hz • Cello 174 Hz • Hum 22%</div>
+          </div>
+        </div>
+        <span class="mono" style="font-size:0.82rem; color:var(--accent);" id="step3Chevron">Expand +</span>
+      </button>
+
+      <div class="accordion-body hidden" id="step3Body">
+        <div class="explain-banner">
+          <strong>Warm cello-register entrainment:</strong> Carrier tones stay within a soothing 136–216 Hz cello register, tucked gently beneath your ambient blanket so you feel the brainwave cadence without ear fatigue.
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Breathing 3-Voice Harmonic Fifth Pad</span>
+            <span class="val-pill" id="padPill">35%</span>
+          </div>
+          <input type="range" id="padSlider" min="0" max="100" step="1" value="35" oninput="setPadVol(this.value)" />
+          <div class="slider-helper">A warm Root + Fifth + Octave chord that inhales and exhales smoothly on a 12.5-second cycle.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top"><span>Brainwave Rhythm Band</span></div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;" id="rhythmPillsGroup">
+            <button type="button" class="chip-btn" data-hz="2.5" onclick="setBeatHz(2.5)">Delta 2.5 Hz • Deep Rest</button>
+            <button type="button" class="chip-btn" data-hz="6.0" onclick="setBeatHz(6.0)">Theta 6.0 Hz • Creative Flow</button>
+            <button type="button" class="chip-btn active" data-hz="10.0" onclick="setBeatHz(10.0)">Alpha 10.0 Hz • Calm Focus</button>
+            <button type="button" class="chip-btn" data-hz="15.0" onclick="setBeatHz(15.0)">Low Beta 15.0 Hz • Morning Clarity</button>
+          </div>
+          <div class="slider-helper">2.5–6 Hz slows racing thoughts for rest or ideation; 10–15 Hz supports calm, structured concentration.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Cello Carrier Pitch</span>
+            <span class="val-pill" id="carrierPill">174 Hz</span>
+          </div>
+          <input type="range" id="carrierSlider" min="136" max="216" step="2" value="174" oninput="setCarrierHz(this.value)" />
+          <div class="slider-helper">136–160 Hz feels deep and grounding; 174–216 Hz feels warm, luminous, and clear.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top">
+            <span>Subtle Binaural Hum Depth</span>
+            <span class="val-pill" id="binauralPill">22%</span>
+          </div>
+          <input type="range" id="binauralSlider" min="0" max="45" step="1" value="22" oninput="setBinauralVol(this.value)" />
+          <div class="slider-helper">Kept intentionally gentle (max 45%) so the beat remains comforting over multi-hour sessions.</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-top"><span>Listening Output Mode</span></div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;" id="playbackModeGroup">
+            <button type="button" class="chip-btn active" data-mode="headphones" onclick="setPlaybackMode('headphones')">
+              Headphones (Stereo Binaural)
+            </button>
+            <button type="button" class="chip-btn" data-mode="speakers" onclick="setPlaybackMode('speakers')">
+              Speakers (Gentle Isochronic Swell)
+            </button>
+          </div>
+          <div class="slider-helper">Headphones deliver distinct Left/Right ear pitches; Speakers use a soft amplitude swell in open air.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Custom Mix Footer Card -->
+    <div class="glass-card" style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:1.15rem;">
+      <div style="flex:1; min-width:220px;">
+        <input type="text" id="customizeSaveNameInput" placeholder="Name your custom soundscape (e.g., Late Evening Deep Read)"
+               onkeydown="if(event.key==='Enter'){event.preventDefault(); saveCurrentMix('customizeSaveNameInput');}" />
+      </div>
+      <button type="button" class="btn btn-primary" onclick="saveCurrentMix('customizeSaveNameInput')">Save to Vault</button>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: GUIDE & VAULT ==================== -->
+  <section id="view-vault" class="main-shell hidden">
+    <div style="margin-bottom:1.25rem;">
+      <span class="eyebrow-caps" style="font-size:0.7rem; color:var(--accent);">Acoustic Handbook</span>
+      <h2 style="font-size:1.85rem; margin-top:0.15rem;">Understanding Your Acoustic Sanctuary</h2>
+      <p style="font-size:0.86rem; color:var(--text-muted);">How frequency bands, noise textures, and room acoustics shape calm focus and rest.</p>
+    </div>
+
+    <div class="guide-grid">
+      <div class="glass-card">
+        <span class="badge" style="margin-bottom:0.45rem;">I • Brainwave Frequency Bands</span>
+        <h3 style="font-size:1.28rem; margin-bottom:0.35rem;">Tuning Tempo to Mental State</h3>
+        <p style="font-size:0.83rem; color:var(--text-muted);">
+          <strong>Delta (2.5 Hz)</strong> guides the nervous system toward heavy physical rest. <strong>Theta (6.0 Hz)</strong> encourages open creative flow and reflection. <strong>Alpha (10.0 Hz)</strong> supports calm, unhurried reading and focus, while <strong>Low Beta (15.0 Hz)</strong> adds crisp morning momentum.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <span class="badge" style="margin-bottom:0.45rem;">II • Noise Color Spectra</span>
+        <h3 style="font-size:1.28rem; margin-bottom:0.35rem;">Pink, Brown &amp; Soft Warm White</h3>
+        <p style="font-size:0.83rem; color:var(--text-muted);">
+          <strong>Pink Noise (1/f)</strong> lowers power at higher octaves like wind in trees, smoothing sudden speech distractions. <strong>Brown Noise (1/f²)</strong> deepens the low end into a waterfall-like cocoon, while <strong>Soft Warm White</strong> gently masks higher-pitched ambient hums.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <span class="badge" style="margin-bottom:0.45rem;">III • Cello Carrier &amp; Master Velvet Chain</span>
+        <h3 style="font-size:1.28rem; margin-bottom:0.35rem;">Zero-Disturbance Sound Engineering</h3>
+        <p style="font-size:0.83rem; color:var(--text-muted);">
+          Every oscillator is anchored in a warm <strong>136–216 Hz cello register</strong> and routed through a <strong>28 Hz DC blocker</strong>, a <strong>2.4s low-passed stereo room reverb</strong>, a <strong>-6 dB high-shelf de-harsher</strong>, and a soft-knee compressor for effortless all-day listening.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <span class="badge" style="margin-bottom:0.45rem;">IV • Guided Breathing Cadences</span>
+        <h3 style="font-size:1.28rem; margin-bottom:0.35rem;">Pairing Breath with Sound</h3>
+        <p style="font-size:0.83rem; color:var(--text-muted);">
+          Use <strong>Acoustic Sync</strong> to breathe naturally with the 12.5s harmonic chord swell, <strong>4-7-8 Deep Calm</strong> to down-regulate stress before sleep, or <strong>4-4-4-4 Box Focus</strong> to steady attention before a demanding work sprint.
+        </p>
+      </div>
+    </div>
+
+    <!-- Saved Mixes Vault -->
+    <div class="glass-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.95rem;">
+        <div>
+          <h3 style="font-size:1.42rem;">My Saved Sanctuary Mixes (<span id="savedMixCount">0</span>)</h3>
+          <p style="font-size:0.8rem; color:var(--text-muted);">Stored privately in your browser for instant one-tap recall or sharing.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('customize')">+ Shape New Mix</button>
+      </div>
+      <div id="savedMixesContainer"></div>
+    </div>
+  </section>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast hidden"></div>
+
+  <!-- ==================== FULL PSYCHOACOUSTIC ENGINE, MARQUEE & AMBIENT FIELD ==================== -->
+  <script>
+    // ==================== 6 PSYCHOACOUSTIC STATES WITH ADAPTIVE PALETTES & SCENIC SVGS ====================
+    const SANCTUARY_STATES = [
+      {
+        id: "focus",
+        numeral: "State I",
+        title: "Calm Deep Focus",
+        hzLabel: "Alpha 10.0 Hz",
+        shortDesc: "Velvet pink noise & 174 Hz cello hum for unhurried concentration.",
+        headline: "Smooths sudden distractions while keeping your mind relaxed and alert",
+        coaching: "Balanced Pink Noise softens abrupt room noises like keyboards or distant voices, while a subtle 10 Hz Alpha rhythm tucked quietly underneath in a warm 174 Hz cello register encourages calm, unhurried concentration.",
+        palette: {
+          accent: "#1B6B5A",
+          hover: "#135245",
+          soft: "rgba(27, 107, 90, 0.12)",
+          glow: "rgba(27, 107, 90, 0.30)",
+          rgb: "27, 107, 90",
+          secRgb: "196, 134, 68"
+        },
+        noiseType: "pink",
+        noiseVol: 45,
+        warmthHz: 1150,
+        rainVol: 25,
+        breezeVol: 20,
+        reverbMix: 48,
+        padVol: 35,
+        beatHz: 10.0,
+        carrierHz: 174,
+        binauralVol: 22,
+        scenicSvg: `
+          <svg class="state-card-bg" viewBox="0 0 280 165" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gFocus" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E4D45"/>
+                <stop offset="55%" stop-color="#2D6E62"/>
+                <stop offset="100%" stop-color="#0E2924"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="165" fill="url(#gFocus)"/>
+            <circle cx="215" cy="42" r="26" fill="#E8DFC8" fill-opacity="0.22"/>
+            <path d="M0 112 Q70 84 145 106 T280 94 L280 165 L0 165 Z" fill="#143A33" fill-opacity="0.72"/>
+            <path d="M0 128 Q95 108 185 126 T280 118 L280 165 L0 165 Z" fill="#0B221E" fill-opacity="0.9"/>
+            <path d="M36 130 L44 96 L52 130 Z M58 134 L68 90 L78 134 Z M218 128 L227 92 L236 128 Z" fill="#091916" fill-opacity="0.82"/>
+          </svg>`
+      },
+      {
+        id: "flow",
+        numeral: "State II",
+        title: "Creative Flow",
+        hzLabel: "Theta 6.0 Hz",
+        shortDesc: "Spacious harmonic chord & soft sine-bell rain for ideation and writing.",
+        headline: "Opens associative thinking with warm acoustic depth and gentle rain",
+        coaching: "A slower 6 Hz Theta rhythm paired with raised-cosine raindrops and a breathing 3-voice harmonic pad quiets rigid self-editing, helping ideas connect naturally during writing, design, or brainstorming.",
+        palette: {
+          accent: "#B85D38",
+          hover: "#964829",
+          soft: "rgba(184, 93, 56, 0.12)",
+          glow: "rgba(184, 93, 56, 0.32)",
+          rgb: "184, 93, 56",
+          secRgb: "218, 165, 92"
+        },
+        noiseType: "pink",
+        noiseVol: 30,
+        warmthHz: 1450,
+        rainVol: 42,
+        breezeVol: 28,
+        reverbMix: 62,
+        padVol: 46,
+        beatHz: 6.0,
+        carrierHz: 186,
+        binauralVol: 22,
+        scenicSvg: `
+          <svg class="state-card-bg" viewBox="0 0 280 165" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gFlow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8F4328"/>
+                <stop offset="50%" stop-color="#C97A4B"/>
+                <stop offset="100%" stop-color="#3B1B12"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="165" fill="url(#gFlow)"/>
+            <circle cx="82" cy="54" r="34" fill="#FFE2B8" fill-opacity="0.28"/>
+            <path d="M0 106 C65 82, 130 124, 280 88 L280 165 L0 165 Z" fill="#5E2918" fill-opacity="0.72"/>
+            <path d="M0 126 C95 112, 175 138, 280 116 L280 165 L0 165 Z" fill="#2D120B" fill-opacity="0.92"/>
+          </svg>`
+      },
+      {
+        id: "unwind",
+        numeral: "State III",
+        title: "Unwind & De-Stress",
+        hzLabel: "Alpha-Theta 7.5 Hz",
+        shortDesc: "Deep brown noise cocoon & slow meadow breeze to release tension.",
+        headline: "Lowers sensory overload with a warm, low-frequency acoustic cocoon",
+        coaching: "Deep Brown Noise filtered below 750 Hz removes sharp high-end energy, while a slow 12.5-second breathing chord and gentle 160 Hz cello hum invite your shoulders and breathing rate to slow down.",
+        palette: {
+          accent: "#4B5694",
+          hover: "#394278",
+          soft: "rgba(75, 86, 148, 0.13)",
+          glow: "rgba(75, 86, 148, 0.32)",
+          rgb: "75, 86, 148",
+          secRgb: "164, 132, 198"
+        },
+        noiseType: "brown",
+        noiseVol: 50,
+        warmthHz: 750,
+        rainVol: 32,
+        breezeVol: 36,
+        reverbMix: 58,
+        padVol: 40,
+        beatHz: 7.5,
+        carrierHz: 160,
+        binauralVol: 20,
+        scenicSvg: `
+          <svg class="state-card-bg" viewBox="0 0 280 165" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gUnwind" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#363E6E"/>
+                <stop offset="55%" stop-color="#5B65A6"/>
+                <stop offset="100%" stop-color="#191D38"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="165" fill="url(#gUnwind)"/>
+            <circle cx="205" cy="46" r="22" fill="#E3E6FF" fill-opacity="0.26"/>
+            <path d="M0 108 Q80 92 160 112 T280 98 L280 165 L0 165 Z" fill="#262C52" fill-opacity="0.75"/>
+            <path d="M0 128 Q110 116 200 132 T280 122 L280 165 L0 165 Z" fill="#13162B" fill-opacity="0.92"/>
+          </svg>`
+      },
+      {
+        id: "sleep",
+        numeral: "State IV",
+        title: "Deep Rest & Sleep",
+        hzLabel: "Delta 2.5 Hz",
+        shortDesc: "Ultra-warm sub-octave surf & 2.5 Hz Delta cadence for restorative sleep.",
+        headline: "Quiets racing thoughts with sub-warmth and a slow 2.5 Hz Delta cadence",
+        coaching: "Heavily filtered Brown Noise (550 Hz warmth) mimics distant night surf, while a grounding 136 Hz carrier and ultra-gentle 2.5 Hz Delta rhythm guide an active mind smoothly toward deep rest.",
+        palette: {
+          accent: "#244B7A",
+          hover: "#1A385C",
+          soft: "rgba(36, 75, 122, 0.13)",
+          glow: "rgba(36, 75, 122, 0.34)",
+          rgb: "36, 75, 122",
+          secRgb: "110, 152, 204"
+        },
+        noiseType: "brown",
+        noiseVol: 56,
+        warmthHz: 550,
+        rainVol: 24,
+        breezeVol: 26,
+        reverbMix: 68,
+        padVol: 32,
+        beatHz: 2.5,
+        carrierHz: 136,
+        binauralVol: 18,
+        scenicSvg: `
+          <svg class="state-card-bg" viewBox="0 0 280 165" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gSleep" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#11223B"/>
+                <stop offset="60%" stop-color="#1E3D66"/>
+                <stop offset="100%" stop-color="#091221"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="165" fill="url(#gSleep)"/>
+            <circle cx="64" cy="40" r="16" fill="#DCEBFF" fill-opacity="0.35"/>
+            <circle cx="142" cy="30" r="1.5" fill="#FFFFFF" fill-opacity="0.65"/>
+            <circle cx="196" cy="48" r="1.8" fill="#FFFFFF" fill-opacity="0.55"/>
+            <circle cx="235" cy="28" r="1.3" fill="#FFFFFF" fill-opacity="0.7"/>
+            <path d="M0 116 Q75 104 150 118 T280 110 L280 165 L0 165 Z" fill="#10233D" fill-opacity="0.82"/>
+            <path d="M0 134 Q95 124 190 136 T280 128 L280 165 L0 165 Z" fill="#070E1A" fill-opacity="0.95"/>
+          </svg>`
+      },
+      {
+        id: "morning",
+        numeral: "State V",
+        title: "Morning Clarity",
+        hzLabel: "Low Beta 15.0 Hz",
+        shortDesc: "Luminous 204 Hz harmonic fifth & airy breeze for crisp wakeful momentum.",
+        headline: "Awakens clear, structured attention without caffeine-like jitter",
+        coaching: "An uplifting 15 Hz Low-Beta rhythm paired with a luminous 204 Hz harmonic fifth chord and airy 1850 Hz warmth clears morning grogginess and primes analytical focus.",
+        palette: {
+          accent: "#A87424",
+          hover: "#875C1A",
+          soft: "rgba(168, 116, 36, 0.13)",
+          glow: "rgba(168, 116, 36, 0.30)",
+          rgb: "168, 116, 36",
+          secRgb: "226, 178, 92"
+        },
+        noiseType: "pink",
+        noiseVol: 34,
+        warmthHz: 1850,
+        rainVol: 14,
+        breezeVol: 32,
+        reverbMix: 44,
+        padVol: 42,
+        beatHz: 15.0,
+        carrierHz: 204,
+        binauralVol: 22,
+        scenicSvg: `
+          <svg class="state-card-bg" viewBox="0 0 280 165" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gMorning" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8A5E1B"/>
+                <stop offset="52%" stop-color="#C48F35"/>
+                <stop offset="100%" stop-color="#3D290B"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="165" fill="url(#gMorning)"/>
+            <circle cx="140" cy="68" r="38" fill="#FFF0C7" fill-opacity="0.34"/>
+            <path d="M0 112 L88 78 L168 114 L236 84 L280 106 L280 165 L0 165 Z" fill="#593C10" fill-opacity="0.72"/>
+            <path d="M0 130 Q100 116 200 132 T280 124 L280 165 L0 165 Z" fill="#291B07" fill-opacity="0.92"/>
+          </svg>`
+      },
+      {
+        id: "reset",
+        numeral: "State VI",
+        title: "Sensory Reset",
+        hzLabel: "Alpha 8.5 Hz",
+        shortDesc: "Pure breathing harmonic pad & gentle rain to clear mental fatigue.",
+        headline: "Restores cognitive freshness between intense meetings or study blocks",
+        coaching: "Turning down heavy noise while letting a spacious 192 Hz harmonic fifth pad and soft sine-bell rain wash through a 2.4-second room reverb gives overstimulated ears an immediate sanctuary reset.",
+        palette: {
+          accent: "#3D6E68",
+          hover: "#2D544F",
+          soft: "rgba(61, 110, 104, 0.12)",
+          glow: "rgba(61, 110, 104, 0.30)",
+          rgb: "61, 110, 104",
+          secRgb: "148, 186, 178"
+        },
+        noiseType: "off",
+        noiseVol: 18,
+        warmthHz: 1350,
+        rainVol: 38,
+        breezeVol: 28,
+        reverbMix: 64,
+        padVol: 48,
+        beatHz: 8.5,
+        carrierHz: 192,
+        binauralVol: 20,
+        scenicSvg: `
+          <svg class="state-card-bg" viewBox="0 0 280 165" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gReset" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2E544F"/>
+                <stop offset="55%" stop-color="#52857E"/>
+                <stop offset="100%" stop-color="#172B29"/>
+              </linearGradient>
+            </defs>
+            <rect width="280" height="165" fill="url(#gReset)"/>
+            <circle cx="192" cy="48" r="28" fill="#E3F5F2" fill-opacity="0.24"/>
+            <path d="M0 110 Q85 96 170 112 T280 102 L280 165 L0 165 Z" fill="#203D39" fill-opacity="0.74"/>
+            <path d="M0 128 Q95 118 190 130 T280 124 L280 165 L0 165 Z" fill="#0F1F1D" fill-opacity="0.92"/>
+          </svg>`
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      THEME: "focusfreq_luxury_theme_v1",
+      MIXES: "focusfreq_luxury_mixes_v1",
+      FIELD: "focusfreq_ambient_field_v1"
+    };
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      isPlaying: false,
+      activeStateId: "focus",
+      activeMixTitle: "Calm Deep Focus",
+      masterVol: 68,
+      // Layer 1: Ambient Blanket
+      noiseType: "pink",
+      noiseVol: 45,
+      warmthHz: 1150,
+      // Layer 2: Nature & Room
+      rainVol: 25,
+      breezeVol: 20,
+      reverbMix: 48,
+      pureCleanTone: false,
+      // Layer 3: Harmonic Pad & Brainwave Entrainment
+      padVol: 35,
+      beatHz: 10.0,
+      carrierHz: 174,
+      binauralVol: 22,
+      playbackMode: "headphones",
+      // Breathing Cadence & UI
+      breathCadence: "sync",
+      openStep: 1,
+      ambientFieldOn: true,
+      // Focus Sprint Timer
+      sprintMinutes: 25,
+      sprintRemainingSec: 25 * 60,
+      sprintRunning: false,
+      sprintIntervalId: null
+    };
+
+    // ==================== WEB AUDIO API ZERO-DISTURBANCE DSP ENGINE ====================
+    let audioCtx = null;
+    let masterGain = null;
+    let dcBlockerFilter = null;
+    let dryBus = null;
+    let wetReverbNode = null;
+    let wetGain = null;
+    let velvetHighShelf = null;
+    let velvetLowPass = null;
+    let masterCompressor = null;
+
+    // Layer 1: Noise Blanket
+    let noiseSource = null;
+    let noiseFilter = null;
+    let noiseBreathLfo = null;
+    let noiseBreathDepth = null;
+    let noiseGain = null;
+    const stereoNoiseBuffers = { pink: null, brown: null, white: null };
+
+    // Layer 2: Raised-Cosine Sine-Bell Rain & Slow Meadow Breeze
+    let rainSource = null;
+    let rainFilter = null;
+    let rainGain = null;
+    let rainBellBuffer = null;
+
+    let breezeSource = null;
+    let breezeFilter = null;
+    let breezeLfo = null;
+    let breezeLfoDepth = null;
+    let breezeGain = null;
+
+    // Layer 3: Breathing 3-Voice Harmonic Pad + Cello-Register Binaural / Isochronic
+    let padRootOsc = null;
+    let padFifthOsc = null;
+    let padOctaveOsc = null;
+    let padRootPan = null;
+    let padFifthPan = null;
+    let padOctavePan = null;
+    let padLowPass = null;
+    let padBreathGain = null;
+    let padBreathLfo = null;
+    let padBreathDepth = null;
+    let padGain = null;
+
+    let leftOsc = null;
+    let rightOsc = null;
+    let leftPan = null;
+    let rightPan = null;
+    let isoPulseGain = null;
+    let isoLfo = null;
+    let isoLfoDepth = null;
+    let binauralLowPass = null;
+    let binauralGain = null;
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      initThemeAndField();
+      buildMarqueeCards();
+      initMarqueeInteractions();
+      applyStatePalette(SANCTUARY_STATES[0]);
+      renderSavedMixes();
+      syncAllUI();
+      initAmbientFieldCanvas();
+      startBreathingHaloLoop();
+    }
+
+    function initThemeAndField() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || "light";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      document.getElementById("themeToggleBtn").textContent = savedTheme === "dark" ? "Alabaster Mode" : "Obsidian Mode";
+
+      const savedField = localStorage.getItem(STORAGE_KEYS.FIELD);
+      if (savedField === "off") {
+        state.ambientFieldOn = false;
+        document.getElementById("ambientFieldCanvas").classList.add("field-off");
+        document.getElementById("ambientFieldBtn").textContent = "Ambient Field: Off";
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(STORAGE_KEYS.THEME, next);
+      document.getElementById("themeToggleBtn").textContent = next === "dark" ? "Alabaster Mode" : "Obsidian Mode";
+    }
+
+    function toggleAmbientField() {
+      state.ambientFieldOn = !state.ambientFieldOn;
+      localStorage.setItem(STORAGE_KEYS.FIELD, state.ambientFieldOn ? "on" : "off");
+      document.getElementById("ambientFieldCanvas").classList.toggle("field-off", !state.ambientFieldOn);
+      document.getElementById("ambientFieldBtn").textContent = `Ambient Field: ${state.ambientFieldOn ? "On" : "Off"}`;
+    }
+
+    function applyStatePalette(st) {
+      if (!st || !st.palette) return;
+      const root = document.documentElement.style;
+      root.setProperty("--accent", st.palette.accent);
+      root.setProperty("--accent-hover", st.palette.hover);
+      root.setProperty("--accent-soft", st.palette.soft);
+      root.setProperty("--accent-glow", st.palette.glow);
+      root.setProperty("--accent-rgb", st.palette.rgb);
+      root.setProperty("--secondary-rgb", st.palette.secRgb);
+    }
+
+    function switchView(viewName) {
+      ["sanctuary", "customize", "vault"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add("hidden");
+        document.getElementById(`tab-${v}`).classList.remove("active");
+      });
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      document.getElementById(`tab-${viewName}`).classList.add("active");
+      if (viewName === "vault") renderSavedMixes();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleAccordionStep(stepNum) {
+      state.openStep = state.openStep === stepNum ? 0 : stepNum;
+      [1, 2, 3].forEach(n => {
+        const body = document.getElementById(`step${n}Body`);
+        const chev = document.getElementById(`step${n}Chevron`);
+        const isOpen = state.openStep === n;
+        body.classList.toggle("hidden", !isOpen);
+        chev.textContent = isOpen ? "Hide −" : "Expand +";
+      });
+    }
+
+    // ==================== 1. INTERACTIVE AUDIO- & CURSOR-REACTIVE AMBIENT CANVAS ====================
+    function initAmbientFieldCanvas() {
+      const canvas = document.getElementById("ambientFieldCanvas");
+      const ctx = canvas.getContext("2d");
+      const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+
+      const pointer = { x: -9999, y: -9999, active: false, lastRippleTs: 0 };
+      const ripples = [];
+      const particles = [];
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      // Seed 26 luminous bokeh particles
+      for (let i = 0; i < 26; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.24,
+          radius: 14 + Math.random() * 34,
+          phase: Math.random() * Math.PI * 2,
+          useSecondary: i % 3 === 0
+        });
+      }
+
+      function spawnRipple(x, y, maxR = 190, alpha = 0.26) {
+        if (!state.ambientFieldOn || prefersReducedMotion) return;
+        if (ripples.length > 14) ripples.shift();
+        ripples.push({ x, y, r: 8, maxR, alpha });
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+        const now = performance.now();
+        if (now - pointer.lastRippleTs > 150) {
+          pointer.lastRippleTs = now;
+          spawnRipple(e.clientX, e.clientY, 135, 0.16);
+        }
+      }, { passive: true });
+
+      window.addEventListener("pointerdown", (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+        spawnRipple(e.clientX, e.clientY, 240, 0.30);
+      }, { passive: true });
+
+      function renderAmbientFrame(ts) {
+        if (state.ambientFieldOn) {
+          const t = ts * 0.001;
+          ctx.clearRect(0, 0, width, height);
+
+          const style = getComputedStyle(document.documentElement);
+          const accRgb = style.getPropertyValue("--accent-rgb").trim() || "27, 107, 90";
+          const secRgb = style.getPropertyValue("--secondary-rgb").trim() || "196, 134, 68";
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+          // Subtle breathing pulse synced with active brainwave beat frequency when playing
+          const beatPulse = state.isPlaying
+            ? (0.5 + 0.5 * Math.sin(t * Math.PI * 2 * Math.min(state.beatHz, 12) * 0.25))
+            : 0.25;
+          const speedMult = prefersReducedMotion ? 0.15 : (state.isPlaying ? 1.25 : 0.75);
+
+          // 1. Flowing Harmonic Wave Ribbons across viewport
+          for (let w = 0; w < 3; w++) {
+            ctx.beginPath();
+            const baseY = height * (0.32 + w * 0.20);
+            const amp = (24 + w * 10) * (state.isPlaying ? (1 + beatPulse * 0.28) : 0.85);
+            const freq = 0.0024 + w * 0.0007;
+            const phase = t * (0.42 + w * 0.16) * speedMult + w * 1.4;
+
+            for (let x = 0; x <= width + 24; x += 24) {
+              let cursorPull = 0;
+              if (pointer.active) {
+                const dx = x - pointer.x;
+                const dy = baseY - pointer.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 260) {
+                  cursorPull = (1 - dist / 260) * -26 * Math.sin((dist / 260) * Math.PI);
+                }
+              }
+              const y = baseY + Math.sin(x * freq + phase) * amp + cursorPull;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+
+            ctx.strokeStyle = w === 1
+              ? `rgba(${secRgb}, ${isDark ? 0.14 : 0.11})`
+              : `rgba(${accRgb}, ${isDark ? 0.18 : 0.13})`;
+            ctx.lineWidth = w === 0 ? 2.0 : 1.4;
+            ctx.stroke();
+          }
+
+          // 2. Luminous Bokeh Nodes gravitating gently toward cursor
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx * speedMult;
+            p.y += p.vy * speedMult;
+
+            if (p.x < -60) p.x = width + 60;
+            if (p.x > width + 60) p.x = -60;
+            if (p.y < -60) p.y = height + 60;
+            if (p.y > height + 60) p.y = -60;
+
+            if (pointer.active && !prefersReducedMotion) {
+              const dx = pointer.x - p.x;
+              const dy = pointer.y - p.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist > 20 && dist < 300) {
+                p.x += (dx / dist) * 0.35;
+                p.y += (dy / dist) * 0.35;
+              }
+            }
+
+            const pulseR = p.radius * (0.9 + 0.14 * Math.sin(t * 1.1 + p.phase) + (state.isPlaying ? beatPulse * 0.08 : 0));
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, pulseR);
+            const rgb = p.useSecondary ? secRgb : accRgb;
+            const alpha = isDark ? 0.16 : 0.12;
+            grad.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+            grad.addColorStop(1, `rgba(${rgb}, 0)`);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 3. Expanding Standing-Wave Ripples on pointer movement/tap
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += 2.2;
+            rp.alpha *= 0.968;
+            if (rp.r >= rp.maxR || rp.alpha <= 0.008) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${accRgb}, ${rp.alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(renderAmbientFrame);
+      }
+
+      requestAnimationFrame(renderAmbientFrame);
+    }
+
+    // ==================== 2. CONTINUOUS HOVERING HORIZONTAL SCROLLING STATE MARQUEE ====================
+    const marqueeCtrl = {
+      isAutoScrolling: true,
+      isHovered: false,
+      isDragging: false,
+      dragMoved: false,
+      startX: 0,
+      startScrollLeft: 0,
+      animFrameId: null
+    };
+
+    function buildMarqueeCards() {
+      const track = document.getElementById("marqueeTrack");
+      // Duplicate the 6 states twice for seamless infinite wraparound scrolling
+      const loopItems = [...SANCTUARY_STATES, ...SANCTUARY_STATES];
+      track.innerHTML = loopItems.map((st, idx) => `
+        <div role="button" tabindex="0" class="state-card ${state.activeStateId === st.id ? "active" : ""}"
+             data-state-id="${st.id}" data-loop-idx="${idx}"
+             onclick="handleMarqueeCardClick(event, '${st.id}')"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); selectSanctuaryState('${st.id}');}">
+          ${st.scenicSvg}
+          <div class="state-card-scrim"></div>
+          <div class="state-card-top">
+            <span class="state-hz-pill">${st.hzLabel}</span>
+            <span class="state-action-pill">${state.activeStateId === st.id ? "● Active" : "Activate"}</span>
+          </div>
+          <div class="state-card-bottom">
+            <div class="state-card-title">${st.title}</div>
+            <div class="state-card-sub">${st.shortDesc}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateMarqueeActiveStyles() {
+      document.querySelectorAll(".state-card").forEach(card => {
+        const isMatch = card.dataset.stateId === state.activeStateId;
+        card.classList.toggle("active", isMatch);
+        const pill = card.querySelector(".state-action-pill");
+        if (pill) pill.textContent = isMatch ? "● Active" : "Activate";
+      });
+    }
+
+    function initMarqueeInteractions() {
+      const viewport = document.getElementById("marqueeViewport");
+      const track = document.getElementById("marqueeTrack");
+
+      // Hover pause
+      viewport.addEventListener("mouseenter", () => { marqueeCtrl.isHovered = true; });
+      viewport.addEventListener("mouseleave", () => {
+        marqueeCtrl.isHovered = false;
+        marqueeCtrl.isDragging = false;
+        viewport.classList.remove("is-dragging");
+      });
+
+      // Mouse-wheel horizontal scroll conversion
+      viewport.addEventListener("wheel", (e) => {
+        const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (delta !== 0) {
+          e.preventDefault();
+          viewport.scrollLeft += delta * 0.95;
+          normalizeMarqueeLoop(viewport, track);
+        }
+      }, { passive: false });
+
+      // Click-and-drag horizontal panning
+      viewport.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") return; // Native touch scrolling is already smooth
+        marqueeCtrl.isDragging = true;
+        marqueeCtrl.dragMoved = false;
+        marqueeCtrl.startX = e.clientX;
+        marqueeCtrl.startScrollLeft = viewport.scrollLeft;
+        viewport.classList.add("is-dragging");
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!marqueeCtrl.isDragging) return;
+        const dx = e.clientX - marqueeCtrl.startX;
+        if (Math.abs(dx) > 5) marqueeCtrl.dragMoved = true;
+        viewport.scrollLeft = marqueeCtrl.startScrollLeft - dx;
+        normalizeMarqueeLoop(viewport, track);
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!marqueeCtrl.isDragging) return;
+        marqueeCtrl.isDragging = false;
+        viewport.classList.remove("is-dragging");
+        setTimeout(() => { marqueeCtrl.dragMoved = false; }, 50);
+      });
+
+      // Continuous requestAnimationFrame gentle drift
+      function driftStep() {
+        if (marqueeCtrl.isAutoScrolling && !marqueeCtrl.isHovered && !marqueeCtrl.isDragging) {
+          viewport.scrollLeft += 0.55;
+          normalizeMarqueeLoop(viewport, track);
+        }
+        marqueeCtrl.animFrameId = requestAnimationFrame(driftStep);
+      }
+
+      marqueeCtrl.animFrameId = requestAnimationFrame(driftStep);
+    }
+
+    function normalizeMarqueeLoop(viewport, track) {
+      const halfWidth = track.scrollWidth / 2;
+      if (halfWidth <= 0) return;
+      if (viewport.scrollLeft >= halfWidth) {
+        viewport.scrollLeft -= halfWidth;
+      } else if (viewport.scrollLeft <= 0) {
+        viewport.scrollLeft += halfWidth;
+      }
+    }
+
+    function handleMarqueeCardClick(e, stateId) {
+      if (marqueeCtrl.dragMoved) {
+        e.preventDefault();
+        return;
+      }
+      selectSanctuaryState(stateId);
+    }
+
+    function toggleMarqueeAutoScroll() {
+      marqueeCtrl.isAutoScrolling = !marqueeCtrl.isAutoScrolling;
+      document.getElementById("marqueePauseBtn").textContent =
+        marqueeCtrl.isAutoScrolling ? "Pause Scroll" : "Resume Scroll";
+    }
+
+    function stepMarquee(direction) {
+      const viewport = document.getElementById("marqueeViewport");
+      const track = document.getElementById("marqueeTrack");
+      const stepPx = 283 * direction; // 268px card + 15px gap
+      const start = viewport.scrollLeft;
+      const duration = 380;
+      const startTime = performance.now();
+
+      function animateStep(now) {
+        const elapsed = Math.min(1, (now - startTime) / duration);
+        // Cubic ease-out
+        const eased = 1 - Math.pow(1 - elapsed, 3);
+        viewport.scrollLeft = start + stepPx * eased;
+        normalizeMarqueeLoop(viewport, track);
+        if (elapsed < 1) requestAnimationFrame(animateStep);
+      }
+
+      requestAnimationFrame(animateStep);
+    }
+
+    // ==================== 3. ZERO-DISTURBANCE WEB AUDIO DSP ENGINE ====================
+    function ensureAudioEngine() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        // Mobile / iOS Safari silent buffer unlock on user gesture
+        const silentBuf = audioCtx.createBuffer(1, 1, 22050);
+        const silentSrc = audioCtx.createBufferSource();
+        silentSrc.buffer = silentBuf;
+        silentSrc.connect(audioCtx.destination);
+        silentSrc.start(0);
+
+        const now = audioCtx.currentTime;
+
+        // --- MASTER VELVET CHAIN ---
+        // dryBus + wetReverbNode -> dcBlockerFilter (28Hz) -> velvetHighShelf (-6dB >2800Hz) -> velvetLowPass -> masterCompressor -> masterGain -> destination
+        dryBus = audioCtx.createGain();
+        dryBus.gain.setValueAtTime(0.84, now);
+
+        wetReverbNode = audioCtx.createConvolver();
+        wetReverbNode.buffer = buildStereoRoomImpulseResponse(2.4);
+
+        wetGain = audioCtx.createGain();
+        wetGain.gain.setValueAtTime(0.32, now);
+
+        dcBlockerFilter = audioCtx.createBiquadFilter();
+        dcBlockerFilter.type = "highpass";
+        dcBlockerFilter.frequency.setValueAtTime(28, now);
+        dcBlockerFilter.Q.setValueAtTime(0.7, now);
+
+        velvetHighShelf = audioCtx.createBiquadFilter();
+        velvetHighShelf.type = "highshelf";
+        velvetHighShelf.frequency.setValueAtTime(2800, now);
+        velvetHighShelf.gain.setValueAtTime(-6.0, now);
+
+        velvetLowPass = audioCtx.createBiquadFilter();
+        velvetLowPass.type = "lowpass";
+        velvetLowPass.frequency.setValueAtTime(state.warmthHz, now);
+        velvetLowPass.Q.setValueAtTime(0.5, now);
+
+        masterCompressor = audioCtx.createDynamicsCompressor();
+        masterCompressor.threshold.setValueAtTime(-16, now);
+        masterCompressor.knee.setValueAtTime(20, now);
+        masterCompressor.ratio.setValueAtTime(3.0, now);
+        masterCompressor.attack.setValueAtTime(0.025, now);
+        masterCompressor.release.setValueAtTime(0.28, now);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, now);
+
+        dryBus.connect(dcBlockerFilter);
+        wetReverbNode.connect(wetGain);
+        wetGain.connect(dcBlockerFilter);
+
+        dcBlockerFilter.connect(velvetHighShelf);
+        velvetHighShelf.connect(velvetLowPass);
+        velvetLowPass.connect(masterCompressor);
+        masterCompressor.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        // Pre-synthesize 12-second overlap-add stereo buffers & clean sine-bell rain
+        buildOverlapAddBuffers();
+
+        // --- LAYER 1: 12-SECOND OVERLAP-ADD STEREO NOISE BLANKET ---
+        noiseFilter = audioCtx.createBiquadFilter();
+        noiseFilter.type = "lowpass";
+        noiseFilter.Q.setValueAtTime(0.5, now);
+
+        noiseBreathLfo = audioCtx.createOscillator();
+        noiseBreathLfo.type = "sine";
+        noiseBreathLfo.frequency.setValueAtTime(0.055, now);
+
+        noiseBreathDepth = audioCtx.createGain();
+        noiseBreathDepth.gain.setValueAtTime(110, now);
+        noiseBreathLfo.connect(noiseBreathDepth);
+        noiseBreathDepth.connect(noiseFilter.frequency);
+        noiseBreathLfo.start();
+
+        noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.0001, now);
+
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(dryBus);
+        noiseGain.connect(wetReverbNode);
+        restartNoiseBufferSource();
+
+        // --- LAYER 2A: CLEAN RAISED-COSINE SINE-BELL RAINDROPS (420 - 1150 Hz) ---
+        rainFilter = audioCtx.createBiquadFilter();
+        rainFilter.type = "lowpass";
+        rainFilter.frequency.setValueAtTime(1600, now);
+        rainFilter.Q.setValueAtTime(0.5, now);
+
+        rainGain = audioCtx.createGain();
+        rainGain.gain.setValueAtTime(0.0001, now);
+
+        rainSource = audioCtx.createBufferSource();
+        rainSource.buffer = rainBellBuffer;
+        rainSource.loop = true;
+        rainSource.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(dryBus);
+        rainGain.connect(wetReverbNode);
+        rainSource.start();
+
+        // --- LAYER 2B: 0.05 Hz LFO WARM MEADOW BREEZE ---
+        breezeFilter = audioCtx.createBiquadFilter();
+        breezeFilter.type = "bandpass";
+        breezeFilter.frequency.setValueAtTime(300, now);
+        breezeFilter.Q.setValueAtTime(2.4, now);
+
+        breezeLfo = audioCtx.createOscillator();
+        breezeLfo.type = "sine";
+        breezeLfo.frequency.setValueAtTime(0.05, now); // 20-second gentle breeze cycle
+
+        breezeLfoDepth = audioCtx.createGain();
+        breezeLfoDepth.gain.setValueAtTime(120, now); // Sweeps smoothly between 180 Hz and 420 Hz
+        breezeLfo.connect(breezeLfoDepth);
+        breezeLfoDepth.connect(breezeFilter.frequency);
+
+        breezeGain = audioCtx.createGain();
+        breezeGain.gain.setValueAtTime(0.0001, now);
+
+        breezeSource = audioCtx.createBufferSource();
+        breezeSource.buffer = stereoNoiseBuffers.pink;
+        breezeSource.loop = true;
+        breezeSource.connect(breezeFilter);
+        breezeFilter.connect(breezeGain);
+        breezeGain.connect(dryBus);
+        breezeGain.connect(wetReverbNode);
+        breezeSource.start();
+        breezeLfo.start();
+
+        // --- LAYER 3A: 3-VOICE DETUNED HARMONIC FIFTH PAD (0.08 Hz BREATH CYCLE) ---
+        padRootOsc = audioCtx.createOscillator();
+        padFifthOsc = audioCtx.createOscillator();
+        padOctaveOsc = audioCtx.createOscillator();
+
+        padRootOsc.type = "sine";
+        padFifthOsc.type = "triangle";
+        padOctaveOsc.type = "triangle";
+
+        padFifthOsc.detune.setValueAtTime(-5, now);
+        padOctaveOsc.detune.setValueAtTime(5, now);
+
+        padLowPass = audioCtx.createBiquadFilter();
+        padLowPass.type = "lowpass";
+        padLowPass.frequency.setValueAtTime(430, now);
+        padLowPass.Q.setValueAtTime(0.5, now);
+
+        padBreathGain = audioCtx.createGain();
+        padBreathGain.gain.setValueAtTime(0.78, now);
+
+        padBreathLfo = audioCtx.createOscillator();
+        padBreathLfo.type = "sine";
+        padBreathLfo.frequency.setValueAtTime(0.08, now); // 12.5s breathing cycle
+
+        padBreathDepth = audioCtx.createGain();
+        padBreathDepth.gain.setValueAtTime(0.22, now);
+        padBreathLfo.connect(padBreathDepth);
+        padBreathDepth.connect(padBreathGain.gain);
+
+        padGain = audioCtx.createGain();
+        padGain.gain.setValueAtTime(0.0001, now);
+
+        if (audioCtx.createStereoPanner) {
+          padRootPan = audioCtx.createStereoPanner();
+          padFifthPan = audioCtx.createStereoPanner();
+          padOctavePan = audioCtx.createStereoPanner();
+          padRootPan.pan.setValueAtTime(0, now);
+          padFifthPan.pan.setValueAtTime(-0.36, now);
+          padOctavePan.pan.setValueAtTime(0.36, now);
+
+          padRootOsc.connect(padRootPan);
+          padFifthOsc.connect(padFifthPan);
+          padOctaveOsc.connect(padOctavePan);
+          padRootPan.connect(padLowPass);
+          padFifthPan.connect(padLowPass);
+          padOctavePan.connect(padLowPass);
+        } else {
+          padRootOsc.connect(padLowPass);
+          padFifthOsc.connect(padLowPass);
+          padOctaveOsc.connect(padLowPass);
+        }
+
+        padLowPass.connect(padBreathGain);
+        padBreathGain.connect(padGain);
+        padGain.connect(dryBus);
+        padGain.connect(wetReverbNode);
+
+        padRootOsc.start();
+        padFifthOsc.start();
+        padOctaveOsc.start();
+        padBreathLfo.start();
+
+        // --- LAYER 3B: CELLO-REGISTER BINAURAL / GENTLE ISOCHRONIC ENTRAINMENT ---
+        leftOsc = audioCtx.createOscillator();
+        rightOsc = audioCtx.createOscillator();
+        leftOsc.type = "sine";
+        rightOsc.type = "sine";
+
+        isoPulseGain = audioCtx.createGain();
+        isoPulseGain.gain.setValueAtTime(1.0, now);
+
+        isoLfo = audioCtx.createOscillator();
+        isoLfo.type = "sine";
+        isoLfoDepth = audioCtx.createGain();
+        isoLfoDepth.gain.setValueAtTime(0.0, now);
+        isoLfo.connect(isoLfoDepth);
+        isoLfoDepth.connect(isoPulseGain.gain);
+
+        binauralLowPass = audioCtx.createBiquadFilter();
+        binauralLowPass.type = "lowpass";
+        binauralLowPass.frequency.setValueAtTime(360, now);
+
+        binauralGain = audioCtx.createGain();
+        binauralGain.gain.setValueAtTime(0.0001, now);
+
+        if (audioCtx.createStereoPanner) {
+          leftPan = audioCtx.createStereoPanner();
+          rightPan = audioCtx.createStereoPanner();
+          leftPan.pan.setValueAtTime(-1, now);
+          rightPan.pan.setValueAtTime(1, now);
+          leftOsc.connect(leftPan);
+          rightOsc.connect(rightPan);
+          leftPan.connect(isoPulseGain);
+          rightPan.connect(isoPulseGain);
+        } else {
+          leftOsc.connect(isoPulseGain);
+          rightOsc.connect(isoPulseGain);
+        }
+
+        isoPulseGain.connect(binauralLowPass);
+        binauralLowPass.connect(binauralGain);
+        binauralGain.connect(dryBus);
+        binauralGain.connect(wetReverbNode);
+
+        leftOsc.start();
+        rightOsc.start();
+        isoLfo.start();
+
+        applyDspParameters(true);
+      }
+
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    // Procedural 2.4-Second Low-Passed Stereo Room Reverb Impulse Response
+    function buildStereoRoomImpulseResponse(durationSec = 2.4) {
+      const rate = audioCtx.sampleRate;
+      const length = Math.floor(rate * durationSec);
+      const impulse = audioCtx.createBuffer(2, length, rate);
+
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        let lpState = 0;
+        for (let i = 0; i < length; i++) {
+          const t = i / length;
+          const env = Math.pow(1 - t, 2.65) * (1 - Math.exp(-i / (rate * 0.02)));
+          const white = Math.random() * 2 - 1;
+          lpState = lpState + 0.14 * (white - lpState);
+          data[i] = lpState * env * 0.62;
+        }
+      }
+      return impulse;
+    }
+
+    // 12-Second Overlap-Add (600ms Raised-Cosine Crossfade) Noise + Clean Raised-Cosine Sine-Bell Rain
+    function buildOverlapAddBuffers() {
+      const rate = audioCtx.sampleRate;
+      const totalSamples = rate * 12; // 12 seconds
+      const fadeSamples = Math.floor(rate * 0.60); // 600ms raised-cosine crossfade
+
+      const applyRaisedCosineCrossfade = (channelData) => {
+        for (let i = 0; i < fadeSamples; i++) {
+          const ratio = i / fadeSamples;
+          const wIn = 0.5 * (1 - Math.cos(Math.PI * ratio));
+          const wOut = 1 - wIn;
+          const tailIdx = totalSamples - fadeSamples + i;
+          const headVal = channelData[i];
+          const tailVal = channelData[tailIdx];
+          channelData[i] = headVal * wIn + tailVal * wOut;
+          channelData[tailIdx] = tailVal * wIn + headVal * wOut;
+        }
+      };
+
+      // 1. Stereo Paul Kellet Pink Noise (1/f)
+      const pinkBuf = audioCtx.createBuffer(2, totalSamples, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const out = pinkBuf.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < totalSamples; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.060;
+          b6 = w * 0.115926;
+        }
+        applyRaisedCosineCrossfade(out);
+      }
+      stereoNoiseBuffers.pink = pinkBuf;
+
+      // 2. Stereo Smooth Brown Noise (1/f^2)
+      const brownBuf = audioCtx.createBuffer(2, totalSamples, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const out = brownBuf.getChannelData(ch);
+        let last = 0;
+        for (let i = 0; i < totalSamples; i++) {
+          const w = Math.random() * 2 - 1;
+          last = (last + 0.018 * w) / 1.018;
+          out[i] = last * 2.1;
+        }
+        applyRaisedCosineCrossfade(out);
+      }
+      stereoNoiseBuffers.brown = brownBuf;
+
+      // 3. Stereo Soft Warm White Noise (pre-smoothed one-pole filter to remove harsh static)
+      const whiteBuf = audioCtx.createBuffer(2, totalSamples, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const out = whiteBuf.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < totalSamples; i++) {
+          const w = (Math.random() * 2 - 1) * 0.28;
+          lp = lp + 0.25 * (w - lp);
+          out[i] = lp;
+        }
+        applyRaisedCosineCrossfade(out);
+      }
+      stereoNoiseBuffers.white = whiteBuf;
+
+      // 4. Clean Raised-Cosine Sine-Bell Raindrops (420 - 1150 Hz) + gentle pink rain bed
+      rainBellBuffer = audioCtx.createBuffer(2, totalSamples, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const pData = pinkBuf.getChannelData(ch);
+        const rData = rainBellBuffer.getChannelData(ch);
+
+        // Gentle undulating rain bed
+        for (let i = 0; i < totalSamples; i++) {
+          const swell = 0.65 + 0.35 * Math.sin((2 * Math.PI * i) / totalSamples + ch * 1.1);
+          rData[i] = pData[i] * swell * 0.55;
+        }
+
+        // Add ~220 soft raised-cosine sine-bell micro-droplets per 12-second loop
+        const dropCount = 220;
+        for (let d = 0; d < dropCount; d++) {
+          const startIdx = Math.floor(Math.random() * (totalSamples - rate * 0.12));
+          const dropLen = Math.floor(rate * (0.038 + Math.random() * 0.055)); // 38 - 93 ms
+          const freq = 420 + Math.random() * 730; // 420 - 1150 Hz warm water-bell range
+          const amp = 0.018 + Math.random() * 0.024;
+          const phaseOffset = Math.random() * Math.PI * 2;
+
+          for (let j = 0; j < dropLen && (startIdx + j) < totalSamples; j++) {
+            const u = j / dropLen;
+            // Smooth Hann raised-cosine envelope (zero onset/offset clicks)
+            const hann = 0.5 * (1 - Math.cos(2 * Math.PI * u));
+            // Subtle upward pitch glide like a real water droplet
+            const instFreq = freq * (1 + 0.12 * u);
+            const sample = Math.sin(phaseOffset + (2 * Math.PI * instFreq * j) / rate) * hann * amp;
+            rData[startIdx + j] += sample;
+          }
+        }
+        applyRaisedCosineCrossfade(rData);
+      }
+    }
+
+    function restartNoiseBufferSource() {
+      if (!audioCtx || !noiseFilter) return;
+      if (noiseSource) {
+        try { noiseSource.stop(); noiseSource.disconnect(); } catch (e) {}
+        noiseSource = null;
+      }
+      if (state.noiseType === "off") return;
+
+      const buf = stereoNoiseBuffers[state.noiseType] || stereoNoiseBuffers.pink;
+      noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = buf;
+      noiseSource.loop = true;
+      noiseSource.connect(noiseFilter);
+      noiseSource.start();
+    }
+
+    // Click-free AudioParam ramping helper (anchors setValueAtTime before setTargetAtTime)
+    function rampAudioParam(param, targetVal, timeConst = 0.065) {
+      if (!audioCtx || !param) return;
+      const now = audioCtx.currentTime;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(param.value, now);
+      param.setTargetAtTime(Math.max(0.0001, targetVal), now, timeConst);
+    }
+
+    function applyDspParameters(immediate = false) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const tc = immediate ? 0.01 : 0.065;
+
+      // Master Warmth / De-Hiss Cutoff
+      if (immediate) {
+        velvetLowPass.frequency.setValueAtTime(Math.max(500, state.warmthHz), now);
+        noiseFilter.frequency.setValueAtTime(Math.max(400, state.warmthHz * 0.92), now);
+      } else {
+        rampAudioParam(velvetLowPass.frequency, Math.max(500, state.warmthHz), tc);
+        rampAudioParam(noiseFilter.frequency, Math.max(400, state.warmthHz * 0.92), tc);
+      }
+      rampAudioParam(noiseBreathDepth.gain, Math.min(130, state.warmthHz * 0.12), tc);
+
+      // Layer 1: Noise Blanket
+      const nTarget = state.noiseType === "off" ? 0.0001 : Math.max(0.0001, (state.noiseVol / 100) * 0.44);
+      rampAudioParam(noiseGain.gain, nTarget, tc);
+
+      // Layer 2: Nature (Muted cleanly if Pure Clean Tone is active) & Room Reverb
+      const effectiveRain = state.pureCleanTone ? 0 : state.rainVol;
+      const effectiveBreeze = state.pureCleanTone ? 0 : state.breezeVol;
+      const rTarget = Math.max(0.0001, (effectiveRain / 100) * 0.52);
+      const bTarget = Math.max(0.0001, (effectiveBreeze / 100) * 0.40);
+      const wetTarget = Math.max(0.0001, (state.reverbMix / 100) * 0.65);
+
+      rampAudioParam(rainGain.gain, rTarget, tc);
+      rampAudioParam(breezeGain.gain, bTarget, tc);
+      rampAudioParam(wetGain.gain, wetTarget, tc);
+
+      // Layer 3A: 3-Voice Harmonic Fifth Pad (f_c / 2, f_c * 0.75, f_c)
+      rampAudioParam(padRootOsc.frequency, state.carrierHz * 0.5, tc);
+      rampAudioParam(padFifthOsc.frequency, state.carrierHz * 0.75, tc);
+      rampAudioParam(padOctaveOsc.frequency, state.carrierHz, tc);
+      const pTarget = Math.max(0.0001, (state.padVol / 100) * 0.19);
+      rampAudioParam(padGain.gain, pTarget, tc);
+
+      // Layer 3B: Cello-Register Binaural / Gentle Isochronic Swell
+      const isSpeakers = state.playbackMode === "speakers";
+      rampAudioParam(leftOsc.frequency, state.carrierHz, tc);
+      rampAudioParam(rightOsc.frequency, isSpeakers ? state.carrierHz : (state.carrierHz + state.beatHz), tc);
+      rampAudioParam(isoLfo.frequency, state.beatHz, tc);
+
+      if (leftPan && rightPan) {
+        rampAudioParam(leftPan.pan, isSpeakers ? 0 : -1, tc);
+        rampAudioParam(rightPan.pan, isSpeakers ? 0 : 1, tc);
+      }
+
+      if (isSpeakers) {
+        rampAudioParam(isoPulseGain.gain, 0.70, tc);
+        rampAudioParam(isoLfoDepth.gain, 0.28, tc);
+      } else {
+        rampAudioParam(isoLfoDepth.gain, 0.0, tc);
+        rampAudioParam(isoPulseGain.gain, 1.0, tc);
+      }
+
+      const binTarget = Math.max(0.0001, (state.binauralVol / 100) * 0.22);
+      rampAudioParam(binauralGain.gain, binTarget, tc);
+    }
+
+    // ==================== TRANSPORT & SMOOTH FADE-IN / FADE-OUT ====================
+    function togglePlayPause() {
+      ensureAudioEngine();
+      const now = audioCtx.currentTime;
+      state.isPlaying = !state.isPlaying;
+
+      masterGain.gain.cancelScheduledValues(now);
+      if (state.isPlaying) {
+        const cur = Math.max(0.0001, masterGain.gain.value);
+        const target = Math.max(0.0001, (state.masterVol / 100) * 0.85);
+        masterGain.gain.setValueAtTime(cur, now);
+        masterGain.gain.exponentialRampToValueAtTime(target, now + 2.5);
+      } else {
+        const cur = Math.max(0.0001, masterGain.gain.value);
+        masterGain.gain.setValueAtTime(cur, now);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+      }
+
+      syncAllUI();
+    }
+
+    function updateMasterVolume(val) {
+      state.masterVol = parseInt(val, 10);
+      document.getElementById("masterVolPill").textContent = `${state.masterVol}%`;
+      if (state.isPlaying && audioCtx && masterGain) {
+        rampAudioParam(masterGain.gain, (state.masterVol / 100) * 0.85, 0.065);
+      }
+    }
+
+    // ==================== STATE SELECTION & BIDIRECTIONAL SLIDER SETTERS ====================
+    function selectSanctuaryState(stateId) {
+      const st = SANCTUARY_STATES.find(s => s.id === stateId);
+      if (!st) return;
+
+      state.activeStateId = st.id;
+      state.activeMixTitle = st.title;
+      state.noiseType = st.noiseType;
+      state.noiseVol = st.noiseVol;
+      state.warmthHz = st.warmthHz;
+      state.rainVol = st.rainVol;
+      state.breezeVol = st.breezeVol;
+      state.reverbMix = st.reverbMix;
+      state.padVol = st.padVol;
+      state.beatHz = st.beatHz;
+      state.carrierHz = st.carrierHz;
+      state.binauralVol = st.binauralVol;
+      state.pureCleanTone = false;
+
+      applyStatePalette(st);
+      restartNoiseBufferSource();
+      applyDspParameters(false);
+      updateMarqueeActiveStyles();
+      syncAllUI();
+      showToast(`Activated "${st.title}" (${st.hzLabel})`);
+    }
+
+    function setNoiseType(type) {
+      state.noiseType = type;
+      state.activeStateId = "custom";
+      restartNoiseBufferSource();
+      applyDspParameters(false);
+      updateMarqueeActiveStyles();
+      syncAllUI();
+    }
+
+    function setNoiseVol(val) {
+      state.noiseVol = parseInt(val, 10);
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setWarmthHz(val) {
+      state.warmthHz = parseInt(val, 10);
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setRainVol(val) {
+      state.rainVol = parseInt(val, 10);
+      state.pureCleanTone = false;
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setBreezeVol(val) {
+      state.breezeVol = parseInt(val, 10);
+      state.pureCleanTone = false;
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setNatureMasterLevel(val) {
+      const v = parseInt(val, 10);
+      state.rainVol = v;
+      state.breezeVol = Math.round(v * 0.8);
+      state.pureCleanTone = false;
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setReverbMix(val) {
+      state.reverbMix = parseInt(val, 10);
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setPadVol(val) {
+      state.padVol = parseInt(val, 10);
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setHarmonicMasterLevel(val) {
+      const v = parseInt(val, 10);
+      state.padVol = v;
+      state.binauralVol = Math.min(45, Math.round(v * 0.58));
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setBeatHz(hz) {
+      state.beatHz = parseFloat(hz);
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      updateMarqueeActiveStyles();
+      syncAllUI();
+    }
+
+    function setCarrierHz(val) {
+      state.carrierHz = parseInt(val, 10);
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setBinauralVol(val) {
+      state.binauralVol = parseInt(val, 10);
+      state.activeStateId = "custom";
+      applyDspParameters(false);
+      syncAllUI();
+    }
+
+    function setPlaybackMode(mode) {
+      state.playbackMode = mode;
+      applyDspParameters(false);
+      syncAllUI();
+      showToast(mode === "headphones"
+        ? "Headphones Mode: Pure stereo ear separation active."
+        : "Speakers Mode: Gentle isochronic swell active.");
+    }
+
+    function cyclePlaybackMode() {
+      setPlaybackMode(state.playbackMode === "headphones" ? "speakers" : "headphones");
+    }
+
+    function togglePureCleanTone() {
+      state.pureCleanTone = !state.pureCleanTone;
+      applyDspParameters(false);
+      syncAllUI();
+      showToast(state.pureCleanTone
+        ? "Pure Clean Tone: Nature textures muted for pure harmonic clarity."
+        : "Nature textures restored.");
+    }
+
+    function setBreathCadence(mode) {
+      state.breathCadence = mode;
+      document.querySelectorAll("#cadencePillsRow .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cadence === mode);
+      });
+    }
+
+    function getRhythmBandName(hz) {
+      if (hz <= 3.5) return "Delta";
+      if (hz <= 7.5) return "Theta";
+      if (hz <= 12.5) return "Alpha";
+      return "Low Beta";
+    }
+
+    // ==================== SYNCHRONIZE ALL UI & COACHING ====================
+    function syncAllUI() {
+      const playIcon = document.getElementById("haloPlayIcon");
+      const playLabel = document.getElementById("haloPlayLabel");
+      if (state.isPlaying) {
+        playIcon.textContent = "❚❚";
+        playLabel.textContent = "Pause";
+      } else {
+        playIcon.textContent = "▶";
+        playLabel.textContent = "Begin";
+      }
+
+      const bandName = getRhythmBandName(state.beatHz);
+      const matched = SANCTUARY_STATES.find(s => s.id === state.activeStateId);
+
+      document.getElementById("activeStateBadge").textContent =
+        `${matched ? matched.numeral : "Custom Mix"} • ${bandName} ${state.beatHz.toFixed(1)} Hz`;
+      document.getElementById("activeOutputModeTag").textContent =
+        state.playbackMode === "headphones" ? "Headphones (Stereo Binaural)" : "Speakers (Gentle Isochronic Swell)";
+
+      document.getElementById("heroStateTitle").textContent = matched ? matched.title : state.activeMixTitle;
+      document.getElementById("heroStateSubtitle").textContent = matched
+        ? matched.shortDesc
+        : `Custom sanctuary with ${state.noiseType === "off" ? "pure harmonic pad" : state.noiseType + " noise"}, ${state.carrierHz} Hz cello tone, and ${bandName} ${state.beatHz.toFixed(1)} Hz rhythm.`;
+
+      // Quick recipe strip buttons
+      const qOut = document.getElementById("quickOutputBtn");
+      qOut.textContent = state.playbackMode === "headphones" ? "Headphones" : "Speakers";
+      qOut.classList.toggle("active", state.playbackMode === "headphones");
+
+      const qPure = document.getElementById("quickPureToneBtn");
+      qPure.classList.toggle("active", state.pureCleanTone);
+      document.getElementById("customPureToneBtn").textContent =
+        `Pure Clean Tone: ${state.pureCleanTone ? "On" : "Off"}`;
+
+      // Dynamic Coaching Card
+      const noiseDesc = state.noiseType === "off" ? "Pure Harmonic Pad" : `Velvet ${state.noiseType[0].toUpperCase() + state.noiseType.slice(1)} Noise`;
+      document.getElementById("coachingTelemetry").textContent =
+        `Carrier ${state.carrierHz} Hz (Cello) • Beat ${state.beatHz.toFixed(1)} Hz (${bandName}) • ${noiseDesc}`;
+
+      if (matched) {
+        document.getElementById("coachingHeadline").textContent = matched.headline;
+        document.getElementById("coachingBody").textContent = matched.coaching;
+      } else {
+        document.getElementById("coachingHeadline").textContent =
+          `Tailored ${bandName} sanctuary anchored at a warm ${state.carrierHz} Hz cello pitch`;
+        document.getElementById("coachingBody").textContent =
+          `Your active mix pairs ${noiseDesc.toLowerCase()} with a ${state.beatHz.toFixed(1)} Hz ${bandName} cadence inside a 2.4-second low-passed room reverb, keeping every harmonic smooth and non-fatiguing.`;
+      }
+
+      // Micro-Mixer & Customize Sliders Bidirectional Sync
+      document.getElementById("masterVolSlider").value = state.masterVol;
+      document.getElementById("masterVolPill").textContent = `${state.masterVol}%`;
+
+      document.getElementById("microNoiseSlider").value = state.noiseVol;
+      document.getElementById("microNoisePill").textContent = `${state.noiseVol}%`;
+
+      const natureAvg = state.pureCleanTone ? 0 : Math.round((state.rainVol + state.breezeVol) / 2);
+      document.getElementById("microNatureSlider").value = natureAvg;
+      document.getElementById("microNaturePill").textContent = state.pureCleanTone ? "Muted" : `${natureAvg}%`;
+
+      document.getElementById("microHarmonicSlider").value = state.padVol;
+      document.getElementById("microHarmonicPill").textContent = `${state.padVol}%`;
+
+      document.getElementById("noiseVolSlider").value = state.noiseVol;
+      document.getElementById("noiseVolPill").textContent = `${state.noiseVol}%`;
+      document.getElementById("warmthSlider").value = state.warmthHz;
+      document.getElementById("warmthPill").textContent = `${state.warmthHz} Hz`;
+
+      document.getElementById("rainSlider").value = state.rainVol;
+      document.getElementById("rainPill").textContent = `${state.rainVol}%`;
+      document.getElementById("breezeSlider").value = state.breezeVol;
+      document.getElementById("breezePill").textContent = `${state.breezeVol}%`;
+      document.getElementById("reverbSlider").value = state.reverbMix;
+      document.getElementById("reverbPill").textContent = `${state.reverbMix}%`;
+
+      document.getElementById("padSlider").value = state.padVol;
+      document.getElementById("padPill").textContent = `${state.padVol}%`;
+      document.getElementById("carrierSlider").value = state.carrierHz;
+      document.getElementById("carrierPill").textContent = `${state.carrierHz} Hz`;
+      document.getElementById("binauralSlider").value = state.binauralVol;
+      document.getElementById("binauralPill").textContent = `${state.binauralVol}%`;
+
+      // Accordion Step Summaries
+      const nLabel = state.noiseType === "off" ? "Off" : (state.noiseType[0].toUpperCase() + state.noiseType.slice(1) + " Noise");
+      document.getElementById("step1Summary").textContent =
+        `${nLabel} • Blanket ${state.noiseVol}% • Warmth ${state.warmthHz} Hz`;
+      document.getElementById("step2Summary").textContent = state.pureCleanTone
+        ? `Nature Muted (Pure Clean Tone) • Stereo Room ${state.reverbMix}%`
+        : `Soft Rain ${state.rainVol}% • Warm Breeze ${state.breezeVol}% • Stereo Room ${state.reverbMix}%`;
+      document.getElementById("step3Summary").textContent =
+        `Pad ${state.padVol}% • ${bandName} ${state.beatHz.toFixed(1)} Hz • Cello ${state.carrierHz} Hz • Hum ${state.binauralVol}%`;
+
+      // Chip highlights
+      document.querySelectorAll("#noiseTypeGroup .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.noise === state.noiseType);
+      });
+      document.querySelectorAll("#rhythmPillsGroup .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.hz) - state.beatHz) < 0.05);
+      });
+      document.querySelectorAll("#playbackModeGroup .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.playbackMode);
+      });
+    }
+
+    // ==================== GENTLE L/R EAR STEREO VERIFICATION CHIME ====================
+    function runEarphoneCheck() {
+      ensureAudioEngine();
+      const btn = document.getElementById("stereoCheckBtn");
+      btn.disabled = true;
+      btn.textContent = "Testing L → R...";
+
+      const now = audioCtx.currentTime;
+      const playTone = (panVal, offset, freq) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + offset);
+
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + offset + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.55);
+
+        if (audioCtx.createStereoPanner) {
+          const pan = audioCtx.createStereoPanner();
+          pan.pan.setValueAtTime(panVal, now + offset);
+          osc.connect(pan);
+          pan.connect(gain);
+        } else {
+          osc.connect(gain);
+        }
+        gain.connect(wetReverbNode);
+        gain.connect(dryBus);
+
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.6);
+      };
+
+      playTone(-1.0, 0.02, 261.6);
+      playTone(1.0, 0.58, 329.6);
+
+      showToast("Soft Left → Right ear chime playing.");
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "Test L/R Ear";
+      }, 1250);
+    }
+
+    // ==================== 60FPS SVG BREATHING HALO & GUIDED BREATH CADENCES ====================
+    function startBreathingHaloLoop() {
+      const outerRing = document.getElementById("haloOuterRing");
+      const midRing = document.getElementById("haloMiddleRing");
+      const wavePath = document.getElementById("haloWavePath");
+      const cueEl = document.getElementById("haloBreathCue");
+
+      function frame(ts) {
+        const t = ts * 0.001;
+        let breathLevel = 0; // -1 (exhale) to +1 (inhale)
+        let cueText = state.isPlaying ? "Breathe" : "Ready";
+
+        if (state.breathCadence === "478") {
+          // 19-second cycle: 4s Inhale, 7s Hold, 8s Exhale
+          const cycle = t % 19;
+          if (cycle < 4) {
+            const p = cycle / 4;
+            breathLevel = -Math.cos(p * Math.PI);
+            cueText = `Inhale ${Math.ceil(4 - cycle)}s`;
+          } else if (cycle < 11) {
+            breathLevel = 1.0;
+            cueText = `Hold ${Math.ceil(11 - cycle)}s`;
+          } else {
+            const p = (cycle - 11) / 8;
+            breathLevel = Math.cos(p * Math.PI);
+            cueText = `Exhale ${Math.ceil(19 - cycle)}s`;
+          }
+        } else if (state.breathCadence === "box") {
+          // 16-second cycle: 4s Inhale, 4s Hold, 4s Exhale, 4s Rest
+          const cycle = t % 16;
+          if (cycle < 4) {
+            breathLevel = -Math.cos((cycle / 4) * Math.PI);
+            cueText = `Inhale ${Math.ceil(4 - cycle)}s`;
+          } else if (cycle < 8) {
+            breathLevel = 1.0;
+            cueText = `Hold ${Math.ceil(8 - cycle)}s`;
+          } else if (cycle < 12) {
+            breathLevel = Math.cos(((cycle - 8) / 4) * Math.PI);
+            cueText = `Exhale ${Math.ceil(12 - cycle)}s`;
+          } else {
+            breathLevel = -1.0;
+            cueText = `Hold ${Math.ceil(16 - cycle)}s`;
+          }
+        } else {
+          // Acoustic Sync: 12.5s (0.08 Hz) matching harmonic pad swell
+          const phase = (t * 0.08) % 1;
+          breathLevel = Math.sin(phase * Math.PI * 2);
+          if (state.isPlaying) {
+            cueText = breathLevel >= 0 ? "Inhale" : "Exhale";
+          }
+        }
+
+        if (cueEl.textContent !== cueText) {
+          cueEl.textContent = cueText;
+        }
+
+        const amp = state.isPlaying ? 1.0 : 0.45;
+        const outerR = 110 + breathLevel * 9 * amp;
+        const midR = 88 + breathLevel * 6 * amp;
+        outerRing.setAttribute("r", outerR.toFixed(2));
+        midRing.setAttribute("r", midR.toFixed(2));
+
+        const pts = 96;
+        let d = "";
+        for (let i = 0; i <= pts; i++) {
+          const angle = (i / pts) * Math.PI * 2;
+          const ripple = Math.sin(angle * 3 + t * 1.05) * 2.5 * amp
+                       + Math.cos(angle * 2 - t * 0.72) * 1.7 * amp;
+          const r = 99 + breathLevel * 7 * amp + ripple;
+          const x = (132 + Math.cos(angle) * r).toFixed(2);
+          const y = (132 + Math.sin(angle) * r).toFixed(2);
+          d += (i === 0 ? "M" : "L") + `${x},${y} `;
+        }
+        d += "Z";
+        wavePath.setAttribute("d", d);
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    // ==================== FOCUS SPRINT TIMER & TIBETAN SINGING BOWL ====================
+    function setSprintDuration(mins) {
+      if (state.sprintIntervalId) {
+        clearInterval(state.sprintIntervalId);
+        state.sprintIntervalId = null;
+      }
+      state.sprintRunning = false;
+      state.sprintMinutes = mins;
+      state.sprintRemainingSec = mins * 60;
+
+      document.querySelectorAll("#sprintPresetPills .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", parseInt(btn.dataset.min, 10) === mins);
+      });
+      document.getElementById("sprintToggleBtn").textContent = "Start Sprint";
+      document.getElementById("sprintStateTag").textContent = "Ready";
+      updateSprintVisuals();
+    }
+
+    function adjustTimerMinutes(deltaMin) {
+      const nextTotalSec = Math.max(60, Math.min(120 * 60, state.sprintRemainingSec + deltaMin * 60));
+      state.sprintRemainingSec = nextTotalSec;
+      if (!state.sprintRunning) {
+        state.sprintMinutes = Math.round(nextTotalSec / 60);
+      }
+      updateSprintVisuals();
+    }
+
+    function toggleSprintTimer() {
+      if (state.sprintRunning) {
+        clearInterval(state.sprintIntervalId);
+        state.sprintIntervalId = null;
+        state.sprintRunning = false;
+        document.getElementById("sprintToggleBtn").textContent = "Resume Sprint";
+        document.getElementById("sprintStateTag").textContent = "Paused";
+      } else {
+        if (!state.isPlaying) {
+          togglePlayPause();
+        }
+        state.sprintRunning = true;
+        document.getElementById("sprintToggleBtn").textContent = "Pause Sprint";
+        document.getElementById("sprintStateTag").textContent = "In Focus";
+
+        state.sprintIntervalId = setInterval(() => {
+          state.sprintRemainingSec--;
+          if (state.sprintRemainingSec <= 0) {
+            state.sprintRemainingSec = 0;
+            updateSprintVisuals();
+            completeSprintSession();
+          } else {
+            updateSprintVisuals();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetSprintTimer() {
+      if (state.sprintIntervalId) {
+        clearInterval(state.sprintIntervalId);
+        state.sprintIntervalId = null;
+      }
+      state.sprintRunning = false;
+      state.sprintRemainingSec = state.sprintMinutes * 60;
+      document.getElementById("sprintToggleBtn").textContent = "Start Sprint";
+      document.getElementById("sprintStateTag").textContent = "Ready";
+      updateSprintVisuals();
+    }
+
+    function updateSprintVisuals() {
+      const m = Math.floor(state.sprintRemainingSec / 60);
+      const s = state.sprintRemainingSec % 60;
+      document.getElementById("sprintDigits").textContent =
+        `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+      const totalSec = Math.max(60, state.sprintMinutes * 60);
+      const circumference = 326.73;
+      const frac = Math.min(1, Math.max(0, state.sprintRemainingSec / totalSec));
+      const offset = circumference * (1 - frac);
+      document.getElementById("sprintRingProgress").setAttribute("stroke-dashoffset", offset.toFixed(2));
+    }
+
+    function completeSprintSession() {
+      clearInterval(state.sprintIntervalId);
+      state.sprintIntervalId = null;
+      state.sprintRunning = false;
+      document.getElementById("sprintToggleBtn").textContent = "Start Sprint";
+      document.getElementById("sprintStateTag").textContent = "Complete";
+
+      if (state.isPlaying && audioCtx && masterGain) {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+        setTimeout(() => {
+          state.isPlaying = false;
+          syncAllUI();
+        }, 2250);
+      }
+      playTibetanSingingBowl();
+      showToast("Focus Sprint complete. Rest your eyes for a moment.");
+    }
+
+    function playTibetanSingingBowl() {
+      ensureAudioEngine();
+      const now = audioCtx.currentTime;
+      const partials = [
+        { freq: 396, amp: 0.16, decay: 4.0 },
+        { freq: 396 * 2.756, amp: 0.05, decay: 2.4 }
+      ];
+      partials.forEach(p => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(p.freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(p.amp, now + 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+        osc.connect(gain);
+        gain.connect(wetReverbNode);
+        gain.connect(dryBus);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.1);
+      });
+    }
+
+    // ==================== SAVED MIXES VAULT (LOCALSTORAGE) ====================
+    function getSavedMixes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.MIXES) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCurrentMix(inputId) {
+      const input = document.getElementById(inputId);
+      const raw = input ? input.value.trim() : "";
+      const band = getRhythmBandName(state.beatHz);
+      const name = raw || `${band} Sanctuary (${state.carrierHz} Hz)`;
+
+      const list = getSavedMixes();
+      const entry = {
+        id: "mix_" + Date.now(),
+        name,
+        noiseType: state.noiseType,
+        noiseVol: state.noiseVol,
+        warmthHz: state.warmthHz,
+        rainVol: state.rainVol,
+        breezeVol: state.breezeVol,
+        reverbMix: state.reverbMix,
+        padVol: state.padVol,
+        beatHz: state.beatHz,
+        carrierHz: state.carrierHz,
+        binauralVol: state.binauralVol,
+        playbackMode: state.playbackMode,
+        pureCleanTone: state.pureCleanTone
+      };
+
+      const existingIdx = list.findIndex(m => m.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) list[existingIdx] = entry;
+      else list.unshift(entry);
+
+      localStorage.setItem(STORAGE_KEYS.MIXES, JSON.stringify(list));
+      if (input) input.value = "";
+      state.activeMixTitle = name;
+      renderSavedMixes();
+      syncAllUI();
+      showToast(`Saved "${name}" to Guide & Vault.`);
+    }
+
+    function renderSavedMixes() {
+      const list = getSavedMixes();
+      document.getElementById("savedMixCount").textContent = list.length;
+      const container = document.getElementById("savedMixesContainer");
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted);">No saved soundscapes yet. Preserve a mix from the Sanctuary or Customize Sound tab.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map((m, idx) => `
+        <div class="saved-row">
+          <div>
+            <div style="font-weight:700; font-size:0.93rem;">${escapeHtml(m.name)}</div>
+            <div class="mono" style="font-size:0.73rem; color:var(--text-muted);">
+              ${getRhythmBandName(m.beatHz)} ${Number(m.beatHz).toFixed(1)} Hz • ${m.carrierHz} Hz Cello • ${m.noiseType.toUpperCase()} Noise
+            </div>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadSavedMix(${idx})">Load</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copySavedMixSummary(${idx})">Copy Summary</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="deleteSavedMix(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadSavedMix(idx) {
+      const m = getSavedMixes()[idx];
+      if (!m) return;
+
+      state.activeStateId = "custom";
+      state.activeMixTitle = m.name;
+      state.noiseType = m.noiseType;
+      state.noiseVol = m.noiseVol;
+      state.warmthHz = m.warmthHz;
+      state.rainVol = m.rainVol;
+      state.breezeVol = m.breezeVol;
+      state.reverbMix = m.reverbMix;
+      state.padVol = m.padVol;
+      state.beatHz = m.beatHz;
+      state.carrierHz = m.carrierHz;
+      state.binauralVol = m.binauralVol;
+      state.playbackMode = m.playbackMode || "headphones";
+      state.pureCleanTone = Boolean(m.pureCleanTone);
+
+      restartNoiseBufferSource();
+      applyDspParameters(false);
+      updateMarqueeActiveStyles();
+      syncAllUI();
+      switchView("sanctuary");
+      showToast(`Loaded "${m.name}"`);
+    }
+
+    function copySavedMixSummary(idx) {
+      const m = getSavedMixes()[idx];
+      if (!m) return;
+      const text = `FocusFreq Mix: ${m.name} | ${getRhythmBandName(m.beatHz)} ${Number(m.beatHz).toFixed(1)} Hz | Carrier: ${m.carrierHz} Hz | Noise: ${m.noiseType.toUpperCase()} (${m.noiseVol}%) | Warmth: ${m.warmthHz} Hz`;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Mix recipe copied to clipboard.");
+      } catch {
+        showToast("Unable to copy recipe.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function deleteSavedMix(idx) {
+      const list = getSavedMixes();
+      list.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEYS.MIXES, JSON.stringify(list));
+      renderSavedMixes();
+    }
+
+    // ==================== UTILITIES ====================
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
